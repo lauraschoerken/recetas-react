@@ -1,0 +1,39 @@
+.json-text-modal {
+	max-width: min(52rem, calc(100vw - 2rem));
+}
+
+.json-text-modal__content textarea {
+	width: 100%;
+	min-height: 16.25rem;
+	resize: vertical;
+	font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+	font-size: 0.78rem;
+	line-height: 1.5;
+}
+
+.json-text-modal__actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.6rem;
+	margin-top: 1rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--border-color);
+}
+
+@media (max-width: 35rem) {
+	.json-text-modal {
+		max-width: 100%;
+	}
+
+	.json-text-modal__content textarea {
+		min-height: 13rem;
+	}
+
+	.json-text-modal__actions {
+		flex-direction: column-reverse;
+	}
+
+	.json-text-modal__actions .btn {
+		width: 100%;
+	}
+}

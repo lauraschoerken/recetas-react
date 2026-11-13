@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { IngredientFormModal } from '@/components/pages/ingredient/containers/IngredientFormModal'
+import { Modal } from '@/components/shared/modal/Modal'
 import { Pagination } from '@/components/shared/pagination/Pagination'
 import { RecipeJsonTextModal } from '@/components/shared/recipe-import-modal/RecipeJsonTextModal'
 import {
@@ -171,11 +172,16 @@ export function IngredientAuditPanel() {
 
 	const changeLabel = (path: string) => {
 		const segments = path.split('.')
-		if (segments[0] === 'tags') return segments[1].startsWith('new') ? t('admin.audit.newTag') : t('admin.audit.assignTag')
-		if (segments[0] === 'variants' && segments[1].startsWith('new')) return t('admin.audit.newVariant')
-		if (segments[0] === 'conversions' && segments[1].startsWith('new')) return t('admin.audit.newConversion')
-		if (segments[0] === 'variants') return `${t('admin.audit.variant')} #${segments[1]} · ${t(`admin.audit.fields.${segments[2]}`, segments[2])}`
-		if (segments[0] === 'conversions') return `${t('admin.audit.conversion')} #${segments[1]} · ${t(`admin.audit.fields.${segments[2]}`, segments[2])}`
+		if (segments[0] === 'tags')
+			return segments[1].startsWith('new') ? t('admin.audit.newTag') : t('admin.audit.assignTag')
+		if (segments[0] === 'variants' && segments[1].startsWith('new'))
+			return t('admin.audit.newVariant')
+		if (segments[0] === 'conversions' && segments[1].startsWith('new'))
+			return t('admin.audit.newConversion')
+		if (segments[0] === 'variants')
+			return `${t('admin.audit.variant')} #${segments[1]} · ${t(`admin.audit.fields.${segments[2]}`, segments[2])}`
+		if (segments[0] === 'conversions')
+			return `${t('admin.audit.conversion')} #${segments[1]} · ${t(`admin.audit.fields.${segments[2]}`, segments[2])}`
 		return t(`admin.audit.fields.${path}`, path)
 	}
 
@@ -194,13 +200,21 @@ export function IngredientAuditPanel() {
 		target: Pick<AuditedIngredient, 'id' | 'name' | 'variants' | 'conversions'>
 	) => {
 		const preservedVariants = source.variants.filter((variant) => {
-			const match = target.variants.find((candidate) => candidate.name.toLocaleLowerCase() === variant.name.toLocaleLowerCase())
-			return match && ['calories', 'protein', 'carbs', 'fat', 'fiber', 'weightFactor'].some(
-				(field) => match[field as keyof typeof match] !== variant[field as keyof typeof variant]
+			const match = target.variants.find(
+				(candidate) => candidate.name.toLocaleLowerCase() === variant.name.toLocaleLowerCase()
+			)
+			return (
+				match &&
+				['calories', 'protein', 'carbs', 'fat', 'fiber', 'weightFactor'].some(
+					(field) => match[field as keyof typeof match] !== variant[field as keyof typeof variant]
+				)
 			)
 		}).length
 		const preservedConversions = source.conversions.filter((conversion) => {
-			const match = target.conversions.find((candidate) => candidate.unitName.toLocaleLowerCase() === conversion.unitName.toLocaleLowerCase())
+			const match = target.conversions.find(
+				(candidate) =>
+					candidate.unitName.toLocaleLowerCase() === conversion.unitName.toLocaleLowerCase()
+			)
 			return match && match.gramsPerUnit !== conversion.gramsPerUnit
 		}).length
 		const accepted = await confirm({
@@ -235,9 +249,23 @@ export function IngredientAuditPanel() {
 
 	return (
 		<div className='admin-container__section admin-audit'>
+			<div className='admin-container__section-header'>
+				<div>
+					<h2>{t('admin.tabs.audit')}</h2>
+					<p className='admin-container__desc'>{t('admin.audit.desc')}</p>
+				</div>
+				<span className='admin-container__count'>{total}</span>
+			</div>
 			<div className='admin-audit__summary'>
 				{issueKeys.map((key) => (
-					<button key={key} className='admin-audit__metric' onClick={() => { setIssue(key); setCurrentPage(1) }}>
+					<button
+						key={key}
+						className={`admin-audit__metric${issue === key ? ' is-active' : ''}`}
+						aria-pressed={issue === key}
+						onClick={() => {
+							setIssue(issue === key ? 'ALL' : key)
+							setCurrentPage(1)
+						}}>
 						<strong>{summary[key]}</strong>
 						<span>{t(`admin.audit.issues.${key}`)}</span>
 					</button>
@@ -249,122 +277,313 @@ export function IngredientAuditPanel() {
 					className='form-input'
 					value={searchInput}
 					onChange={(event) => setSearchInput(event.target.value)}
-					onKeyDown={(event) => { if (event.key === 'Enter') { setSearch(searchInput.trim()); setCurrentPage(1) } }}
+					onKeyDown={(event) => {
+						if (event.key === 'Enter') {
+							setSearch(searchInput.trim())
+							setCurrentPage(1)
+						}
+					}}
 					placeholder={t('admin.audit.search')}
 				/>
-				<button className='btn btn--secondary' onClick={() => { setSearch(searchInput.trim()); setCurrentPage(1) }}>{t('search')}</button>
-				<select className='form-input' value={issue} onChange={(event) => { setIssue(event.target.value as IngredientAuditIssue | 'ALL'); setCurrentPage(1) }}>
+				<button
+					className='btn btn--secondary'
+					onClick={() => {
+						setSearch(searchInput.trim())
+						setCurrentPage(1)
+					}}>
+					{t('search')}
+				</button>
+				<select
+					className='form-input'
+					value={issue}
+					onChange={(event) => {
+						setIssue(event.target.value as IngredientAuditIssue | 'ALL')
+						setCurrentPage(1)
+					}}>
 					<option value='ALL'>{t('admin.audit.all')}</option>
-					{issueKeys.map((key) => <option key={key} value={key}>{t(`admin.audit.issues.${key}`)}</option>)}
+					{issueKeys.map((key) => (
+						<option key={key} value={key}>
+							{t(`admin.audit.issues.${key}`)}
+						</option>
+					))}
 				</select>
-				<select className='form-input admin-audit__page-size' value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setCurrentPage(1) }} aria-label={t('admin.audit.pageSize')}>
-					{[20, 30, 50, 100].map((size) => <option key={size} value={size}>{t('admin.audit.perPage', { count: size })}</option>)}
+				<select
+					className='form-input admin-audit__page-size'
+					value={pageSize}
+					onChange={(event) => {
+						setPageSize(Number(event.target.value))
+						setCurrentPage(1)
+					}}
+					aria-label={t('admin.audit.pageSize')}>
+					{[20, 30, 50, 100].map((size) => (
+						<option key={size} value={size}>
+							{t('admin.audit.perPage', { count: size })}
+						</option>
+					))}
 				</select>
-				<button className='btn btn--secondary' disabled={!selected.size || busy} onClick={exportSelected}>{t('admin.audit.export', { count: selected.size })}</button>
+				<button
+					className='btn btn--secondary'
+					disabled={!selected.size || busy}
+					onClick={exportSelected}>
+					{t('admin.audit.export', { count: selected.size })}
+				</button>
 				<label className={`btn btn--primary${busy ? ' btn--disabled' : ''}`}>
 					{t('admin.audit.importFile')}
-					<input type='file' accept='.json,application/json' hidden disabled={busy} onChange={importFile} />
+					<input
+						type='file'
+						accept='.json,application/json'
+						hidden
+						disabled={busy}
+						onChange={importFile}
+					/>
 				</label>
-				<button className='btn btn--primary' disabled={busy} onClick={() => setShowJsonText(true)}>{t('admin.audit.importText')}</button>
+				<button className='btn btn--primary' disabled={busy} onClick={() => setShowJsonText(true)}>
+					{t('admin.audit.importText')}
+				</button>
 			</div>
 
-			<p className='admin-container__desc'>{t('admin.audit.desc')}</p>
 			<div className='admin-audit__table-wrap'>
 				<table className='admin-container__table admin-audit__table'>
-					<thead><tr>
-						<th><input type='checkbox' checked={items.length > 0 && items.every((item) => selected.has(item.id))} onChange={toggleAll} /></th>
-						<th>{t('admin.ingredient')}</th><th>{t('admin.audit.problems')}</th><th>{t('admin.audit.usage')}</th><th>{t('admin.audit.created')}</th><th></th>
-					</tr></thead>
+					<thead>
+						<tr>
+							<th>
+								<input
+									type='checkbox'
+									checked={items.length > 0 && items.every((item) => selected.has(item.id))}
+									onChange={toggleAll}
+								/>
+							</th>
+							<th>{t('admin.ingredient')}</th>
+							<th>{t('admin.audit.problems')}</th>
+							<th>{t('admin.audit.usage')}</th>
+							<th>{t('admin.audit.created')}</th>
+							<th></th>
+						</tr>
+					</thead>
 					<tbody>
 						{items.map((item) => (
 							<tr key={item.id}>
-								<td><input type='checkbox' checked={selected.has(item.id)} onChange={() => toggle(item.id)} /></td>
-								<td><strong>{item.name}</strong><small>#{item.id} · {item.unit}</small></td>
-								<td><div className='admin-audit__issues'>{item.issues.map((value) => <span key={value} className={`admin-container__pill admin-audit__issue admin-audit__issue--${value.toLowerCase()}`}>{t(`admin.audit.issues.${value}`)}</span>)}</div>
-					{item.duplicateCandidates.map((candidate) => <button key={candidate.id} className='admin-audit__merge' disabled={busy} onClick={() => void merge(item, candidate)}>{t('admin.audit.mergeInto', { name: candidate.name, score: Math.round(candidate.score * 100) })}</button>)}</td>
-								<td title={t('admin.audit.usageDetail', item.usage)}><strong>{item.usage.total}</strong><small>{t('admin.audit.references')}</small></td>
-								<td>{new Date(item.createdAt).toLocaleDateString()}<small>{item.reviewedAt ? t('admin.audit.reviewedDate', { date: new Date(item.reviewedAt).toLocaleDateString() }) : t('admin.audit.notReviewed')}</small></td>
-								<td className='admin-container__actions'><button className='btn btn--secondary btn--sm' onClick={() => setEditing(item)}>{t('edit')}</button>{!item.reviewedAt && <button className='btn btn--primary btn--sm' onClick={() => markReviewed(item)}>{t('admin.audit.markReviewed')}</button>}</td>
+								<td>
+									<input
+										type='checkbox'
+										checked={selected.has(item.id)}
+										onChange={() => toggle(item.id)}
+									/>
+								</td>
+								<td>
+									<strong>{item.name}</strong>
+									<small>
+										#{item.id} · {item.unit}
+									</small>
+								</td>
+								<td>
+									<div className='admin-audit__issues'>
+										{item.issues.map((value) => (
+											<span
+												key={value}
+												className={`admin-container__pill admin-audit__issue admin-audit__issue--${value.toLowerCase()}`}>
+												{t(`admin.audit.issues.${value}`)}
+											</span>
+										))}
+									</div>
+									{item.duplicateCandidates.map((candidate) => (
+										<button
+											key={candidate.id}
+											className='admin-audit__merge'
+											disabled={busy}
+											onClick={() => void merge(item, candidate)}>
+											{t('admin.audit.mergeInto', {
+												name: candidate.name,
+												score: Math.round(candidate.score * 100),
+											})}
+										</button>
+									))}
+								</td>
+								<td title={t('admin.audit.usageDetail', item.usage)}>
+									<strong>{item.usage.total}</strong>
+									<small>{t('admin.audit.references')}</small>
+								</td>
+								<td>
+									{new Date(item.createdAt).toLocaleDateString()}
+									<small>
+										{item.reviewedAt
+											? t('admin.audit.reviewedDate', {
+													date: new Date(item.reviewedAt).toLocaleDateString(),
+												})
+											: t('admin.audit.notReviewed')}
+									</small>
+								</td>
+								<td>
+									<div className='admin-container__actions admin-audit__actions'>
+										<button
+											type='button'
+											className='btn btn--secondary btn--sm'
+											onClick={() => setEditing(item)}>
+											{t('edit')}
+										</button>
+										{!item.reviewedAt && (
+											<button
+												type='button'
+												className='btn btn--primary btn--sm'
+												onClick={() => markReviewed(item)}>
+												{t('admin.audit.markReviewed')}
+											</button>
+										)}
+									</div>
+								</td>
 							</tr>
 						))}
 					</tbody>
 				</table>
 			</div>
-			<Pagination currentPage={currentPage} total={total} pageSize={pageSize} onPageChange={setCurrentPage} />
+			<Pagination
+				currentPage={currentPage}
+				total={total}
+				pageSize={pageSize}
+				onPageChange={setCurrentPage}
+			/>
 
 			<IngredientFormModal
 				isOpen={!!editing}
 				onClose={() => setEditing(null)}
-				onSaved={() => { setEditing(null); void load() }}
-				autoSaveOnClose
-				ingredient={editing ? { ...editing, conversions: editing.conversions.map((conversion) => ({ ...conversion, ingredientId: editing.id })) } : null}
+				onSaved={() => {
+					setEditing(null)
+					void load()
+				}}
+				ingredient={
+					editing
+						? {
+								...editing,
+								conversions: editing.conversions.map((conversion) => ({
+									...conversion,
+									ingredientId: editing.id,
+								})),
+							}
+						: null
+				}
 			/>
 
-			{importReview && (
-				<div className='modal-overlay admin-audit-review' onClick={() => !busy && setImportReview(null)}>
-					<div className='modal-card admin-audit-review__modal' onClick={(event) => event.stopPropagation()}>
-						<div className='admin-audit-review__header'>
-							<div>
-								<h2>{t('admin.audit.importOverviewTitle')}</h2>
-								<p>{t('admin.audit.importOverviewDesc')}</p>
-							</div>
-							<button className='btn btn--secondary btn--sm' disabled={busy} onClick={() => setImportReview(null)}>×</button>
-						</div>
-
+			<Modal
+				isOpen={!!importReview}
+				onClose={() => {
+					if (!busy) setImportReview(null)
+				}}
+				title={t('admin.audit.importOverviewTitle')}
+				closeLabel={t('close')}
+				contentClassName='admin-audit-review__modal'>
+				{importReview && (
+					<div className='admin-audit-review'>
+						<p className='admin-audit-review__intro'>{t('admin.audit.importOverviewDesc')}</p>
 						<div className='admin-audit-review__overview'>
-							<div><strong>{importReview.preview.overview.received}</strong><span>{t('admin.audit.received')}</span></div>
-							<div><strong>{importReview.preview.overview.changed}</strong><span>{t('admin.audit.changed')}</span></div>
-							<div><strong>{importReview.preview.overview.unchanged}</strong><span>{t('admin.audit.unchanged')}</span></div>
-							<div><strong>{importReview.preview.overview.totalChanges}</strong><span>{t('admin.audit.totalChanges')}</span></div>
-							<div className={importReview.preview.overview.structuralChanges ? 'is-warning' : ''}><strong>{importReview.preview.overview.structuralChanges}</strong><span>{t('admin.audit.structuralChanges')}</span></div>
-							<div><strong>{importReview.preview.overview.impactedReferences}</strong><span>{t('admin.audit.impactedReferences')}</span></div>
+							<div>
+								<strong>{importReview.preview.overview.received}</strong>
+								<span>{t('admin.audit.received')}</span>
+							</div>
+							<div>
+								<strong>{importReview.preview.overview.changed}</strong>
+								<span>{t('admin.audit.changed')}</span>
+							</div>
+							<div>
+								<strong>{importReview.preview.overview.unchanged}</strong>
+								<span>{t('admin.audit.unchanged')}</span>
+							</div>
+							<div>
+								<strong>{importReview.preview.overview.totalChanges}</strong>
+								<span>{t('admin.audit.totalChanges')}</span>
+							</div>
+							<div className={importReview.preview.overview.structuralChanges ? 'is-warning' : ''}>
+								<strong>{importReview.preview.overview.structuralChanges}</strong>
+								<span>{t('admin.audit.structuralChanges')}</span>
+							</div>
+							<div>
+								<strong>{importReview.preview.overview.impactedReferences}</strong>
+								<span>{t('admin.audit.impactedReferences')}</span>
+							</div>
 						</div>
 
 						{importReview.preview.overview.changed === 0 ? (
 							<p className='admin-container__empty'>{t('admin.audit.noImportChanges')}</p>
 						) : (
 							<div className='admin-audit-review__ingredients'>
-								{importReview.preview.ingredients.filter((ingredient) => ingredient.changes.length > 0).map((ingredient) => (
-									<details key={ingredient.id} open={importReview.preview.overview.changed <= 5}>
-										<summary>
-											<strong>{ingredient.name}</strong>
-											<span>#{ingredient.id} · {t('admin.audit.changeCount', { count: ingredient.changes.length })} · {t('admin.audit.usageCount', { count: ingredient.usageTotal })}</span>
-										</summary>
-										<div className='admin-audit-review__changes'>
-											{ingredient.changes.map((change) => (
-												<div key={change.path} className={`admin-audit-review__change${change.risk === 'structural' ? ' is-structural' : ''}`}>
-													<strong>{changeLabel(change.path)}</strong>
-													<div><span className='before'>{displayValue(change.before)}</span><span aria-hidden='true'>→</span><span className='after'>{displayValue(change.after)}</span></div>
-													{change.impactedReferences > 0 && <small>{t('admin.audit.affectsReferences', { count: change.impactedReferences })}</small>}
-												</div>
-											))}
-							{(ingredient.omittedPreserved.variants.length > 0 || ingredient.omittedPreserved.conversions.length > 0 || ingredient.omittedPreserved.tags.length > 0) && (
-												<p className='admin-audit-review__preserved'>{t('admin.audit.omittedPreserved', {
-													variants: ingredient.omittedPreserved.variants.join(', ') || '—',
-													conversions: ingredient.omittedPreserved.conversions.join(', ') || '—',
-									tags: ingredient.omittedPreserved.tags.join(', ') || '—',
-												})}</p>
-											)}
-										</div>
-									</details>
-								))}
+								{importReview.preview.ingredients
+									.filter((ingredient) => ingredient.changes.length > 0)
+									.map((ingredient) => (
+										<details key={ingredient.id} open={importReview.preview.overview.changed <= 5}>
+											<summary>
+												<strong>{ingredient.name}</strong>
+												<span>
+													#{ingredient.id} ·{' '}
+													{t('admin.audit.changeCount', { count: ingredient.changes.length })} ·{' '}
+													{t('admin.audit.usageCount', { count: ingredient.usageTotal })}
+												</span>
+											</summary>
+											<div className='admin-audit-review__changes'>
+												{ingredient.changes.map((change) => (
+													<div
+														key={change.path}
+														className={`admin-audit-review__change${change.risk === 'structural' ? ' is-structural' : ''}`}>
+														<strong>{changeLabel(change.path)}</strong>
+														<div>
+															<span className='before'>{displayValue(change.before)}</span>
+															<span aria-hidden='true'>→</span>
+															<span className='after'>{displayValue(change.after)}</span>
+														</div>
+														{change.impactedReferences > 0 && (
+															<small>
+																{t('admin.audit.affectsReferences', {
+																	count: change.impactedReferences,
+																})}
+															</small>
+														)}
+													</div>
+												))}
+												{(ingredient.omittedPreserved.variants.length > 0 ||
+													ingredient.omittedPreserved.conversions.length > 0 ||
+													ingredient.omittedPreserved.tags.length > 0) && (
+													<p className='admin-audit-review__preserved'>
+														{t('admin.audit.omittedPreserved', {
+															variants: ingredient.omittedPreserved.variants.join(', ') || '—',
+															conversions:
+																ingredient.omittedPreserved.conversions.join(', ') || '—',
+															tags: ingredient.omittedPreserved.tags.join(', ') || '—',
+														})}
+													</p>
+												)}
+											</div>
+										</details>
+									))}
 							</div>
 						)}
 
 						<div className='admin-audit-review__actions'>
-							<button className='btn btn--secondary' disabled={busy} onClick={() => setImportReview(null)}>{t('cancel')}</button>
-							<button className='btn btn--primary' disabled={busy || importReview.preview.overview.changed === 0} onClick={() => void applyImport()}>{busy ? t('loading') : t('admin.audit.applyImport')}</button>
+							<button
+								className='btn btn--secondary'
+								disabled={busy}
+								onClick={() => setImportReview(null)}>
+								{t('cancel')}
+							</button>
+							<button
+								className='btn btn--primary'
+								disabled={busy || importReview.preview.overview.changed === 0}
+								onClick={() => void applyImport()}>
+								{busy ? t('loading') : t('admin.audit.applyImport')}
+							</button>
 						</div>
 					</div>
-				</div>
-			)}
+				)}
+			</Modal>
 
 			<RecipeJsonTextModal
 				isOpen={showJsonText}
 				value={jsonText}
 				error={jsonTextError}
 				onChange={setJsonText}
-				onClose={() => { if (!busy) { setShowJsonText(false); setJsonTextError('') } }}
+				onClose={() => {
+					if (!busy) {
+						setShowJsonText(false)
+						setJsonTextError('')
+					}
+				}}
 				onSubmit={() => void importJsonText()}
 				title={t('admin.audit.importTextTitle')}
 				placeholder={t('admin.audit.importTextPlaceholder')}

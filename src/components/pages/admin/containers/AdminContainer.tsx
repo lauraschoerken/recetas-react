@@ -22,6 +22,7 @@ export function AdminContainer() {
 	const [loading, setLoading] = useState(false)
 	const [search, setSearch] = useState('')
 	const [adminNotes, setAdminNotes] = useState<Record<number, string>>({})
+	const [pendingAction, setPendingAction] = useState<string | null>(null)
 	const [selectedIngredient, setSelectedIngredient] = useState<PendingIngredient | null>(null)
 	const [exportingGlobal, setExportingGlobal] = useState(false)
 	const [importingGlobal, setImportingGlobal] = useState(false)
@@ -38,15 +39,15 @@ export function AdminContainer() {
 	const loadData = async () => {
 		setLoading(true)
 		try {
+			const [pendingData, proposalData] = await Promise.all([
+				adminService.getPendingIngredients(),
+				adminService.getPendingProposals(),
+			])
+			setPendingIngredients(pendingData)
+			setProposals(proposalData)
 			if (tab === 'users') {
 				const res = await adminService.getUsers({ search: search || undefined })
 				setUsers(res.data)
-			} else if (tab === 'pendingIngredients') {
-				const data = await adminService.getPendingIngredients()
-				setPendingIngredients(data)
-			} else if (tab === 'proposals') {
-				const data = await adminService.getPendingProposals()
-				setProposals(data)
 			}
 		} catch {
 			toast.error(t('admin.loadError'))
@@ -88,32 +89,65 @@ export function AdminContainer() {
 	}
 
 	const handleApproveIngredient = async (ing: PendingIngredient) => {
+		const accepted = await confirm({
+			title: t('admin.approveIngredientTitle'),
+			message: t('admin.approveIngredientConfirm', { name: ing.name }),
+			confirmText: t('admin.approve'),
+		})
+		if (!accepted) return
+		setPendingAction(`ingredient-${ing.id}`)
 		try {
 			await adminService.approveIngredient(ing.id)
 			setPendingIngredients((prev) => prev.filter((i) => i.id !== ing.id))
 			toast.success(t('admin.approved'))
 		} catch {
 			toast.error(t('admin.reviewError'))
+		} finally {
+			setPendingAction(null)
 		}
 	}
 
 	const handleRejectIngredient = async (ing: PendingIngredient) => {
+		const accepted = await confirm({
+			title: t('admin.rejectIngredientTitle'),
+			message: t('admin.rejectIngredientConfirm', { name: ing.name }),
+			confirmText: t('admin.reject'),
+			type: 'danger',
+		})
+		if (!accepted) return
+		setPendingAction(`ingredient-${ing.id}`)
 		try {
 			await adminService.rejectIngredient(ing.id)
 			setPendingIngredients((prev) => prev.filter((i) => i.id !== ing.id))
 			toast.success(t('admin.rejected'))
 		} catch {
 			toast.error(t('admin.reviewError'))
+		} finally {
+			setPendingAction(null)
 		}
 	}
 
 	const handleReviewProposal = async (proposal: Proposal, status: 'ACCEPTED' | 'REJECTED') => {
+		const accepted = await confirm({
+			title:
+				status === 'ACCEPTED' ? t('admin.approveProposalTitle') : t('admin.rejectProposalTitle'),
+			message: t('admin.reviewProposalConfirm', {
+				name: proposal.ingredient.name,
+				action: status === 'ACCEPTED' ? t('admin.approve') : t('admin.reject'),
+			}),
+			confirmText: status === 'ACCEPTED' ? t('admin.approve') : t('admin.reject'),
+			type: status === 'ACCEPTED' ? 'info' : 'danger',
+		})
+		if (!accepted) return
+		setPendingAction(`proposal-${proposal.id}`)
 		try {
 			await adminService.reviewProposal(proposal.id, status, adminNotes[proposal.id])
 			setProposals((prev) => prev.filter((p) => p.id !== proposal.id))
 			toast.success(status === 'ACCEPTED' ? t('admin.approved') : t('admin.rejected'))
 		} catch {
 			toast.error(t('admin.reviewError'))
+		} finally {
+			setPendingAction(null)
 		}
 	}
 
@@ -135,6 +169,13 @@ export function AdminContainer() {
 		const file = e.target.files?.[0]
 		if (!file) return
 		e.target.value = ''
+		const accepted = await confirm({
+			title: t('admin.backup.importConfirmTitle'),
+			message: t('admin.backup.importConfirm', { file: file.name }),
+			confirmText: t('admin.backup.importBtn'),
+			type: 'danger',
+		})
+		if (!accepted) return
 		setImportingGlobal(true)
 		setAdminImportResult(null)
 		try {
@@ -150,13 +191,33 @@ export function AdminContainer() {
 
 	return (
 		<div className='admin-container container'>
-			<h1 className='admin-container__title'>{t('admin.title')}</h1>
+			<header className='admin-container__hero'>
+				<div>
+					<span className='admin-container__eyebrow'>{t('admin.eyebrow')}</span>
+					<h1 className='admin-container__title'>{t('admin.title')}</h1>
+					<p>{t('admin.subtitle')}</p>
+				</div>
+				<div className='admin-container__queue-summary' aria-label={t('admin.pendingSummary')}>
+					<div>
+						<strong>{pendingIngredients.length}</strong>
+						<span>{t('admin.pendingIngredients')}</span>
+					</div>
+					<div>
+						<strong>{proposals.length}</strong>
+						<span>{t('admin.proposals')}</span>
+					</div>
+				</div>
+			</header>
 
-			<div className='admin-container__tabs'>
+			<div className='admin-container__tabs' role='tablist' aria-label={t('admin.sections')}>
 				{(['users', 'audit', 'pendingIngredients', 'proposals', 'backup'] as Tab[]).map((t2) => (
 					<button
 						key={t2}
 						className={`admin-container__tab${tab === t2 ? ' admin-container__tab--active' : ''}`}
+						role='tab'
+						aria-selected={tab === t2}
+						aria-controls={`admin-panel-${t2}`}
+						id={`admin-tab-${t2}`}
 						onClick={() => setTab(t2)}>
 						{t(`admin.tabs.${t2}`)}
 						{t2 === 'pendingIngredients' && pendingIngredients.length > 0 && (
@@ -170,13 +231,26 @@ export function AdminContainer() {
 			</div>
 
 			{loading ? (
-				<p className='admin-container__loading'>{t('loading')}</p>
+				<div className='admin-container__loading' role='status'>
+					<span aria-hidden='true' />
+					{t('loading')}
+				</div>
 			) : (
 				<>
 					{/* TAB: USERS */}
 					{tab === 'users' && (
-						<div className='admin-container__section'>
-							<p className='admin-container__desc'>{t('admin.usersDesc')}</p>
+						<section
+							className='admin-container__section'
+							id='admin-panel-users'
+							role='tabpanel'
+							aria-labelledby='admin-tab-users'>
+							<div className='admin-container__section-header'>
+								<div>
+									<h2>{t('admin.tabs.users')}</h2>
+									<p className='admin-container__desc'>{t('admin.usersDesc')}</p>
+								</div>
+								<span className='admin-container__count'>{users.length}</span>
+							</div>
 							<form className='admin-container__search-form' onSubmit={handleSearch}>
 								<input
 									type='text'
@@ -192,56 +266,76 @@ export function AdminContainer() {
 							{users.length === 0 ? (
 								<p className='admin-container__empty'>{t('admin.noData')}</p>
 							) : (
-								<table className='admin-container__table'>
-									<thead>
-										<tr>
-											<th>ID</th>
-											<th>{t('auth.name')}</th>
-											<th>{t('auth.email')}</th>
-											<th>{t('admin.status')}</th>
-											<th>{t('admin.joinedAt')}</th>
-											<th></th>
-										</tr>
-									</thead>
-									<tbody>
-										{users.map((user) => (
-											<tr key={user.id}>
-												<td>{user.id}</td>
-												<td>{user.name}</td>
-												<td>{user.email}</td>
-												<td>
-													<span
-														className={`admin-container__role admin-container__role--${user.role.toLowerCase()}`}>
-														{user.role === 'ADMIN' ? t('admin.roleAdmin') : t('admin.roleUser')}
-													</span>
-												</td>
-												<td>{new Date(user.createdAt).toLocaleDateString()}</td>
-												<td className='admin-container__actions'>
-													<button
-														className='btn btn--secondary btn--sm'
-														onClick={() => handleRoleChange(user)}>
-														{user.role === 'ADMIN' ? t('admin.makeUser') : t('admin.makeAdmin')}
-													</button>
-													<button
-														className='btn btn--danger btn--sm'
-														onClick={() => handleDeleteUser(user)}>
-														{t('delete')}
-													</button>
-												</td>
+								<div className='admin-container__table-wrap'>
+									<table className='admin-container__table'>
+										<thead>
+											<tr>
+												<th>ID</th>
+												<th>{t('auth.name')}</th>
+												<th>{t('auth.email')}</th>
+												<th>{t('admin.status')}</th>
+												<th>{t('admin.joinedAt')}</th>
+												<th></th>
 											</tr>
-										))}
-									</tbody>
-								</table>
+										</thead>
+										<tbody>
+											{users.map((user) => (
+												<tr key={user.id}>
+													<td>{user.id}</td>
+													<td>{user.name}</td>
+													<td>{user.email}</td>
+													<td>
+														<span
+															className={`admin-container__role admin-container__role--${user.role.toLowerCase()}`}>
+															{user.role === 'ADMIN' ? t('admin.roleAdmin') : t('admin.roleUser')}
+														</span>
+													</td>
+													<td>{new Date(user.createdAt).toLocaleDateString()}</td>
+													<td>
+														<div className='admin-container__actions'>
+															<button
+																type='button'
+																className='btn btn--secondary btn--sm'
+																onClick={() => handleRoleChange(user)}>
+																{user.role === 'ADMIN' ? t('admin.makeUser') : t('admin.makeAdmin')}
+															</button>
+															<button
+																type='button'
+																className='btn btn--danger btn--sm'
+																onClick={() => handleDeleteUser(user)}>
+																{t('delete')}
+															</button>
+														</div>
+													</td>
+												</tr>
+											))}
+										</tbody>
+									</table>
+								</div>
 							)}
+						</section>
+					)}
+
+					{tab === 'audit' && (
+						<div id='admin-panel-audit' role='tabpanel' aria-labelledby='admin-tab-audit'>
+							<IngredientAuditPanel />
 						</div>
 					)}
 
-					{tab === 'audit' && <IngredientAuditPanel />}
-
 					{/* TAB: PENDING INGREDIENTS */}
 					{tab === 'pendingIngredients' && (
-						<div className='admin-container__section'>
-							<p className='admin-container__desc'>{t('admin.pendingIngredientsDesc')}</p>
+						<section
+							className='admin-container__section'
+							id='admin-panel-pendingIngredients'
+							role='tabpanel'
+							aria-labelledby='admin-tab-pendingIngredients'>
+							<div className='admin-container__section-header'>
+								<div>
+									<h2>{t('admin.tabs.pendingIngredients')}</h2>
+									<p className='admin-container__desc'>{t('admin.pendingIngredientsDesc')}</p>
+								</div>
+								<span className='admin-container__count'>{pendingIngredients.length}</span>
+							</div>
 							{pendingIngredients.length === 0 ? (
 								<p className='admin-container__empty'>{t('admin.noData')}</p>
 							) : (
@@ -295,11 +389,13 @@ export function AdminContainer() {
 												</button>
 												<button
 													className='btn btn--primary btn--sm'
+													disabled={pendingAction === `ingredient-${ing.id}`}
 													onClick={() => handleApproveIngredient(ing)}>
 													{t('admin.approve')}
 												</button>
 												<button
 													className='btn btn--danger btn--sm'
+													disabled={pendingAction === `ingredient-${ing.id}`}
 													onClick={() => handleRejectIngredient(ing)}>
 													{t('admin.reject')}
 												</button>
@@ -308,13 +404,23 @@ export function AdminContainer() {
 									))}
 								</div>
 							)}
-						</div>
+						</section>
 					)}
 
 					{/* TAB: PROPOSALS */}
 					{tab === 'proposals' && (
-						<div className='admin-container__section'>
-							<p className='admin-container__desc'>{t('admin.proposalsDesc')}</p>
+						<section
+							className='admin-container__section'
+							id='admin-panel-proposals'
+							role='tabpanel'
+							aria-labelledby='admin-tab-proposals'>
+							<div className='admin-container__section-header'>
+								<div>
+									<h2>{t('admin.tabs.proposals')}</h2>
+									<p className='admin-container__desc'>{t('admin.proposalsDesc')}</p>
+								</div>
+								<span className='admin-container__count'>{proposals.length}</span>
+							</div>
 							{proposals.length === 0 ? (
 								<p className='admin-container__empty'>{t('admin.noData')}</p>
 							) : (
@@ -371,11 +477,13 @@ export function AdminContainer() {
 														/>
 														<button
 															className='btn btn--primary btn--sm'
+															disabled={pendingAction === `proposal-${proposal.id}`}
 															onClick={() => handleReviewProposal(proposal, 'ACCEPTED')}>
 															{t('admin.approve')}
 														</button>
 														<button
 															className='btn btn--danger btn--sm'
+															disabled={pendingAction === `proposal-${proposal.id}`}
 															onClick={() => handleReviewProposal(proposal, 'REJECTED')}>
 															{t('admin.reject')}
 														</button>
@@ -425,13 +533,21 @@ export function AdminContainer() {
 									})}
 								</div>
 							)}
-						</div>
+						</section>
 					)}
 
 					{tab === 'backup' && (
-						<div className='admin-container__section'>
-							<h2 className='admin-container__section-title'>{t('admin.backup.title')}</h2>
-							<p className='admin-container__desc'>{t('admin.backup.desc')}</p>
+						<section
+							className='admin-container__section'
+							id='admin-panel-backup'
+							role='tabpanel'
+							aria-labelledby='admin-tab-backup'>
+							<div className='admin-container__section-header'>
+								<div>
+									<h2>{t('admin.backup.title')}</h2>
+									<p className='admin-container__desc'>{t('admin.backup.desc')}</p>
+								</div>
+							</div>
 
 							<div className='backup-actions'>
 								<button
@@ -447,9 +563,9 @@ export function AdminContainer() {
 										<select
 											className='form-input'
 											value={adminImportMode}
-										onChange={(e) =>
-											setAdminImportMode(e.target.value as 'overwrite' | 'keep' | 'review')
-										}>
+											onChange={(e) =>
+												setAdminImportMode(e.target.value as 'overwrite' | 'keep' | 'review')
+											}>
 											<option value='keep'>{t('settings.importKeep')}</option>
 											<option value='overwrite'>{t('settings.importOverwrite')}</option>
 											<option value='review'>{t('settings.importReview')}</option>
@@ -493,7 +609,7 @@ export function AdminContainer() {
 									</div>
 								)}
 							</div>
-						</div>
+						</section>
 					)}
 				</>
 			)}

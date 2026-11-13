@@ -7,9 +7,18 @@ interface ModalProps {
 	onClose: () => void
 	title: string
 	children: ReactNode
+	contentClassName?: string
+	closeLabel?: string
 }
 
-export function Modal({ isOpen, onClose, title, children }: ModalProps) {
+export function Modal({
+	isOpen,
+	onClose,
+	title,
+	children,
+	contentClassName = '',
+	closeLabel = 'Close',
+}: ModalProps) {
 	const titleId = useId()
 	const contentRef = useRef<HTMLDivElement>(null)
 	const previousFocusRef = useRef<HTMLElement | null>(null)
@@ -77,14 +86,16 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
 			}>
 			<div
 				ref={contentRef}
-				className='modal-content'
+				className={`modal-content${contentClassName ? ` ${contentClassName}` : ''}`}
 				role='dialog'
 				aria-modal='true'
 				aria-labelledby={titleId}
 				tabIndex={-1}>
 				<div className='modal-header'>
-					<h2 id={titleId} className='modal-title'>{title}</h2>
-					<button type='button' className='modal-close' aria-label='Close' onClick={onClose}>
+					<h2 id={titleId} className='modal-title'>
+						{title}
+					</h2>
+					<button type='button' className='modal-close' aria-label={closeLabel} onClick={onClose}>
 						&times;
 					</button>
 				</div>
