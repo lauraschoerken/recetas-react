@@ -54,7 +54,7 @@ let currentTestUserEmail: string | null = null
 
 Cypress.Commands.add('login', (email = 'test@test.com', password = 'password123') => {
 	cy.visit('/login')
-	cy.get('input[type="email"]').type(email)
+	cy.get('#login-identifier').type(email)
 	cy.get('input[type="password"]').type(password)
 	cy.get('button[type="submit"]').click()
 	cy.url().should('not.include', '/login')
@@ -77,13 +77,20 @@ Cypress.Commands.add('registerAndLogin', (name = 'Test User') => {
 	// Guardar email para limpieza posterior
 	currentTestUserEmail = email
 
-	cy.visit('/register')
-	cy.get('input[placeholder="Tu nombre"]').type(name)
-	cy.get('input[type="email"]').type(email)
-	cy.get('input[type="password"]').first().type(password)
-	cy.get('input[type="password"]').last().type(password)
-	cy.get('button[type="submit"]').click()
-	cy.url().should('not.include', '/register')
+	// Las cuentas las crea quien administra (la cuenta ADMIN_EMAIL de la API de pruebas).
+	const api = Cypress.env('apiUrl')
+	cy.request('POST', `${api}/api/auth/login`, {
+		identifier: Cypress.env('adminEmail'),
+		password: Cypress.env('adminPassword'),
+	}).then(({ body }) => {
+		cy.request({
+			method: 'POST',
+			url: `${api}/api/admin/users`,
+			headers: { Authorization: `Bearer ${body.token}` },
+			body: { name, email, password },
+		})
+	})
+	cy.login(email, password)
 
 	return cy.wrap({ email, password })
 })

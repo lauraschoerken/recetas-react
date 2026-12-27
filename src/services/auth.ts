@@ -1,25 +1,27 @@
-import type { AuthResponse, LoginData, RegisterData, User } from '@/models'
+import type { AuthResponse, LoginData, User } from '@/models'
 import { api } from '@/services/api'
 
-export type { AuthResponse, LoginData, RegisterData, User } from '@/models'
+export type { AuthResponse, LoginData, User } from '@/models'
+
+async function closeServerSession(): Promise<void> {
+	try {
+		await api.post('/auth/logout', {})
+	} catch {
+		// Sin conexión se sale igual en este dispositivo.
+	}
+}
 
 export const authService = {
 	async login(data: LoginData): Promise<AuthResponse> {
 		const response = await api.post<AuthResponse>('/auth/login', data)
 		localStorage.setItem('token', response.token)
 		localStorage.setItem('user', JSON.stringify(response.user))
-		console.log('Login successful:', response.user)
 		return response
 	},
 
-	async register(data: RegisterData): Promise<AuthResponse> {
-		const response = await api.post<AuthResponse>('/auth/register', data)
-		localStorage.setItem('token', response.token)
-		localStorage.setItem('user', JSON.stringify(response.user))
-		return response
-	},
-
+	/** Sale de inmediato y avisa al servidor para que cierre la sesión. */
 	logout(): void {
+		void closeServerSession()
 		localStorage.removeItem('token')
 		localStorage.removeItem('user')
 	},
@@ -44,7 +46,12 @@ export const authService = {
 		return user?.role === 'ADMIN'
 	},
 
-	async updateAccount(data: { name?: string; email?: string; imageUrl?: string }): Promise<User> {
+	async updateAccount(data: {
+		name?: string
+		email?: string
+		username?: string
+		imageUrl?: string
+	}): Promise<User> {
 		const user = await api.put<User>('/auth/account', data)
 		localStorage.setItem('user', JSON.stringify(user))
 		return user

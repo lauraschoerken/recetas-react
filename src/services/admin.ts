@@ -4,6 +4,7 @@ export interface AdminUser {
 	id: number
 	name: string
 	email: string
+	username?: string | null
 	role: string
 	imageUrl?: string
 	createdAt: string
@@ -130,8 +131,24 @@ class AdminService {
 		return api.get<{ data: AdminUser[]; total: number }>(`/admin/users?${q}`)
 	}
 
+	async createUser(data: {
+		name: string
+		email: string
+		username?: string
+		password: string
+	}): Promise<AdminUser> {
+		return api.post<AdminUser>('/admin/users', data)
+	}
+
 	async setRole(userId: number, role: 'USER' | 'ADMIN'): Promise<AdminUser> {
 		return api.put<AdminUser>(`/admin/users/${userId}/role`, { role })
+	}
+
+	async setAccess(
+		userId: number,
+		data: { username?: string; password?: string }
+	): Promise<{ id: number; username: string | null }> {
+		return api.put(`/admin/users/${userId}/access`, data)
 	}
 
 	async deleteUser(userId: number): Promise<void> {

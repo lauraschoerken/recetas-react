@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are applied to the current `develop` branch. Older commits and deployed versions may not receive separate fixes.
+Security fixes are applied to `develop` and published from `master`. Older commits and deployed versions may not receive separate fixes.
 
 ## Reporting a vulnerability
 

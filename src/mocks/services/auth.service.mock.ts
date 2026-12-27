@@ -7,12 +7,6 @@ export const mockLoginResponse = (
 	data: mockAuthResponse(overrides),
 })
 
-export const mockRegisterResponse = (
-	overrides: Partial<AuthResponse> = {}
-): ApiResult<AuthResponse> => ({
-	data: mockAuthResponse(overrides),
-})
-
 export const mockCurrentUserResponse = (overrides: Partial<User> = {}): ApiResult<User> => ({
 	data: mockUser(overrides),
 })

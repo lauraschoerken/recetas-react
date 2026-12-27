@@ -8,13 +8,11 @@
  * - Redireccion desde ruta protegida sin sesión
  * - Redirección si ya hay sesión (PublicOnlyRoutes)
  * - Renderizado del formulario de registro
- * - Registro exitoso (mock de POST /api/auth/register)
- * - Registro con email duplicado (mock de error 400)
  * - Validación local de contraseñas distintas
  * - Logout
  */
 describe('Auth — con mocks', () => {
-	// Respuesta estándar de login/register
+	// Respuesta estándar de login
 	const mockAuthResponse = {
 		user: { id: 1, email: 'test@test.com', name: 'Test User', role: 'USER' },
 		token:
@@ -35,18 +33,19 @@ describe('Auth — con mocks', () => {
 		})
 
 		it('muestra el formulario de login correctamente', () => {
-			cy.get('input[type="email"]').should('be.visible')
+			cy.get('#login-identifier').should('be.visible')
 			cy.get('input[type="password"]').should('be.visible')
 			cy.get('button[type="submit"]').should('be.visible')
 		})
 
 		it('tiene el campo de email vacío al cargar', () => {
-			cy.get('input[type="email"]').should('have.value', '')
+			cy.get('#login-identifier').should('have.value', '')
 		})
 
-		it('navega a la página de registro al hacer clic en el enlace', () => {
-			cy.contains('a', /regístr/i).click()
-			cy.url().should('include', '/register')
+		it('no ofrece registrarse', () => {
+			cy.contains('Pídesela a quien administra').should('be.visible')
+			cy.visit('/register')
+			cy.url().should('include', '/login')
 		})
 	})
 
@@ -64,7 +63,7 @@ describe('Auth — con mocks', () => {
 		})
 
 		it('redirige a /recipes tras un login correcto', () => {
-			cy.get('input[type="email"]').type('test@test.com')
+			cy.get('#login-identifier').type('test@test.com')
 			cy.get('input[type="password"]').type('password123')
 			cy.get('button[type="submit"]').click()
 
@@ -73,7 +72,7 @@ describe('Auth — con mocks', () => {
 		})
 
 		it('guarda el token en localStorage tras el login', () => {
-			cy.get('input[type="email"]').type('test@test.com')
+			cy.get('#login-identifier').type('test@test.com')
 			cy.get('input[type="password"]').type('password123')
 			cy.get('button[type="submit"]').click()
 
@@ -96,7 +95,7 @@ describe('Auth — con mocks', () => {
 		})
 
 		it('muestra mensaje de error cuando las credenciales son incorrectas', () => {
-			cy.get('input[type="email"]').type('wrong@test.com')
+			cy.get('#login-identifier').type('wrong@test.com')
 			cy.get('input[type="password"]').type('wrongpassword')
 			cy.get('button[type="submit"]').click()
 
@@ -105,7 +104,7 @@ describe('Auth — con mocks', () => {
 		})
 
 		it('no redirige a /recipes cuando falla el login', () => {
-			cy.get('input[type="email"]').type('wrong@test.com')
+			cy.get('#login-identifier').type('wrong@test.com')
 			cy.get('input[type="password"]').type('wrongpassword')
 			cy.get('button[type="submit"]').click()
 
@@ -151,93 +150,6 @@ describe('Auth — con mocks', () => {
 			cy.url().should('include', '/recipes')
 		})
 
-		it('redirige a /recipes si ya hay sesión y se visita /register', () => {
-			cy.intercept('GET', '/api/recipes*', { body: { data: [], total: 0 } }).as('getRecipes')
-			cy.intercept('GET', '/api/recipes/authors', { body: [] }).as('getAuthors')
-			cy.intercept('GET', '/api/ingredient-tags*', { body: [] }).as('getTags')
-
-			cy.stubSession()
-			cy.visit('/register')
-			cy.url().should('include', '/recipes')
-		})
-	})
-
-	// ── Formulario de registro ─────────────────────────────────────────────────
-
-	describe('Formulario de registro', () => {
-		beforeEach(() => {
-			cy.visit('/register')
-		})
-
-		it('muestra el formulario de registro correctamente', () => {
-			cy.get('input[placeholder="Tu nombre"]').should('be.visible')
-			cy.get('input[type="email"]').should('be.visible')
-			cy.get('input[type="password"]').first().should('be.visible')
-		})
-
-		it('navega a la página de login al hacer clic en el enlace', () => {
-			cy.contains('a', /inicia sesión|ya tienes cuenta/i).click()
-			cy.url().should('include', '/login')
-		})
-	})
-
-	// ── Registro exitoso ───────────────────────────────────────────────────────
-
-	describe('Registro exitoso', () => {
-		beforeEach(() => {
-			cy.intercept('POST', '/api/auth/register', { body: mockAuthResponse, statusCode: 201 }).as(
-				'registerRequest'
-			)
-			cy.intercept('GET', '/api/recipes*', { body: { data: [], total: 0 } }).as('getRecipes')
-			cy.intercept('GET', '/api/recipes/authors', { body: [] }).as('getAuthors')
-			cy.intercept('GET', '/api/ingredient-tags*', { body: [] }).as('getTags')
-			cy.visit('/register')
-		})
-
-		it('redirige a /recipes tras un registro exitoso', () => {
-			cy.get('input[placeholder="Tu nombre"]').type('Test User')
-			cy.get('input[type="email"]').type('new@test.com')
-			cy.get('input[type="password"]').first().type('password123')
-			cy.get('input[type="password"]').last().type('password123')
-			cy.get('button[type="submit"]').click()
-
-			cy.wait('@registerRequest')
-			cy.url().should('include', '/recipes')
-		})
-	})
-
-	// ── Registro con email duplicado ───────────────────────────────────────────
-
-	describe('Registro con email duplicado', () => {
-		beforeEach(() => {
-			cy.intercept('POST', '/api/auth/register', {
-				statusCode: 400,
-				body: { error: 'El email ya está registrado' },
-			}).as('registerDuplicate')
-			cy.visit('/register')
-		})
-
-		it('muestra mensaje de error si el email ya está registrado', () => {
-			cy.get('input[placeholder="Tu nombre"]').type('Otro Usuario')
-			cy.get('input[type="email"]').type('existing@test.com')
-			cy.get('input[type="password"]').first().type('password123')
-			cy.get('input[type="password"]').last().type('password123')
-			cy.get('button[type="submit"]').click()
-
-			cy.wait('@registerDuplicate')
-			cy.get('.auth-error').should('be.visible')
-		})
-
-		it('permanece en /register si el email ya existe', () => {
-			cy.get('input[placeholder="Tu nombre"]').type('Otro Usuario')
-			cy.get('input[type="email"]').type('existing@test.com')
-			cy.get('input[type="password"]').first().type('password123')
-			cy.get('input[type="password"]').last().type('password123')
-			cy.get('button[type="submit"]').click()
-
-			cy.wait('@registerDuplicate')
-			cy.url().should('include', '/register')
-		})
 	})
 
 	// ── Logout ─────────────────────────────────────────────────────────────────

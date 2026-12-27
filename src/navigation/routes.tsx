@@ -1,7 +1,6 @@
 import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom'
 
 import { LoginContainer } from '@/components/pages/auth/containers/LoginContainer'
-import { RegisterContainer } from '@/components/pages/auth/containers/RegisterContainer'
 import { AlertsContainer } from '@/components/pages/alerts/containers/AlertsContainer'
 import { AcceptInviteContainer } from '@/components/pages/auth/containers/AcceptInviteContainer'
 import { HomeContainer } from '@/components/pages/home/containers/HomeContainer'
@@ -55,7 +54,6 @@ export const router = createBrowserRouter([
 				children: [
 					{ index: true, element: <Navigate to='/login' replace /> },
 					{ path: 'login', element: <LoginContainer /> },
-					{ path: 'register', element: <RegisterContainer /> },
 				],
 			},
 		],

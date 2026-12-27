@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 
 import { authService } from '@/services/auth'
 
@@ -16,12 +16,12 @@ export function LoginContainer({ onLogin }: LoginContainerProps) {
 	const [loading, setLoading] = useState(false)
 	const navigate = useNavigate()
 
-	const handleSubmit = async (email: string, password: string) => {
+	const handleSubmit = async (identifier: string, password: string) => {
 		setError(null)
 		setLoading(true)
 
 		try {
-			await authService.login({ email, password })
+			await authService.login({ identifier, password })
 			onLogin?.()
 			navigate('/recipes')
 		} catch (err) {

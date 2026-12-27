@@ -13,7 +13,10 @@ import {
 } from '@/services/profile'
 import { useDialog } from '@/utils/dialog/DialogContext'
 
-type ProfileSection = 'macros' | 'account'
+import { AssistantPanel } from '../components/AssistantPanel'
+import { SessionsPanel } from '../components/SessionsPanel'
+
+type ProfileSection = 'macros' | 'account' | 'sessions' | 'assistant'
 
 const ACTIVITY_LEVELS: ActivityLevel[] = ['sedentary', 'light', 'moderate', 'active', 'very_active']
 const GOALS: Goal[] = ['maintain', 'lose', 'gain']
@@ -41,6 +44,7 @@ export function MacrosContainer() {
 	// Account state
 	const [accountName, setAccountName] = useState('')
 	const [accountEmail, setAccountEmail] = useState('')
+	const [accountUsername, setAccountUsername] = useState('')
 	const [accountImageUrl, setAccountImageUrl] = useState('')
 	const [currentPassword, setCurrentPassword] = useState('')
 	const [newPassword, setNewPassword] = useState('')
@@ -51,6 +55,8 @@ export function MacrosContainer() {
 	const NAV_ITEMS: { id: ProfileSection; label: string; icon: string }[] = [
 		{ id: 'macros', label: t('profile.macros'), icon: '📊' },
 		{ id: 'account', label: t('profile.account'), icon: '👤' },
+		{ id: 'sessions', label: t('profile.sessions.title'), icon: '📱' },
+		{ id: 'assistant', label: t('profile.assistant.title'), icon: '🤖' },
 	]
 
 	useEffect(() => {
@@ -71,6 +77,7 @@ export function MacrosContainer() {
 			if (user) {
 				setAccountName(user.name || '')
 				setAccountEmail(user.email || '')
+				setAccountUsername(user.username || '')
 				setAccountImageUrl(user.imageUrl || '')
 			}
 		} catch (error) {
@@ -115,7 +122,8 @@ export function MacrosContainer() {
 			await authService.updateAccount({
 				name: accountName,
 				email: accountEmail,
-				imageUrl: accountImageUrl || undefined,
+				username: accountUsername.trim(),
+				imageUrl: accountImageUrl,
 			})
 			toast.success(t('profile.accountUpdated'))
 		} catch (e: unknown) {
@@ -129,10 +137,6 @@ export function MacrosContainer() {
 	const handleChangePassword = async () => {
 		if (newPassword !== confirmPassword) {
 			toast.error(t('auth.passwordsDontMatch'))
-			return
-		}
-		if (newPassword.length < 6) {
-			toast.error(t('auth.passwordMinLength'))
 			return
 		}
 		setChangingPassword(true)
@@ -480,6 +484,24 @@ export function MacrosContainer() {
 										/>
 									</div>
 
+									<div className='form-group'>
+										<label className='form-label' htmlFor='account-username'>
+											{t('auth.username')}
+										</label>
+										<input
+											id='account-username'
+											type='text'
+											className='form-input'
+											value={accountUsername}
+											maxLength={40}
+											onChange={(e) => setAccountUsername(e.target.value)}
+											autoComplete='username'
+											autoCapitalize='none'
+											spellCheck={false}
+										/>
+										<small className='form-hint'>{t('profile.usernameHint')}</small>
+									</div>
+
 									<div className='macros-actions'>
 										<button
 											className='btn btn-primary'
@@ -542,6 +564,9 @@ export function MacrosContainer() {
 							</div>
 						</>
 					)}
+
+					{activeSection === 'sessions' && <SessionsPanel />}
+					{activeSection === 'assistant' && <AssistantPanel />}
 				</div>
 			</div>
 		</div>

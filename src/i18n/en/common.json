@@ -72,27 +72,19 @@
 		"admin": "Administration"
 	},
 	"auth": {
+		"identifier": "Username or email",
+		"username": "Username",
 		"login": "Log In",
 		"loginSubtitle": "Access your recipes",
 		"email": "Email",
 		"password": "Password",
 		"loggingIn": "Logging in...",
 		"enter": "Enter",
-		"noAccount": "Don't have an account?",
-		"register": "Sign up",
-		"createAccount": "Create account",
-		"registerSubtitle": "Start managing your recipes",
+		"noAccount": "No account? Ask the administrator for one.",
 		"name": "Name",
-		"yourName": "Your name",
-		"confirmPassword": "Confirm password",
+		"yourName": "Your name",
 		"passwordsDontMatch": "Passwords don't match",
-		"passwordMinLength": "Password must be at least 6 characters",
-		"creatingAccount": "Creating account...",
-		"createAccountBtn": "Create account",
-		"hasAccount": "Already have an account?",
-		"loginLink": "Log in",
-		"loginError": "Error logging in",
-		"registerError": "Error creating account"
+		"loginError": "Error logging in"
 	},
 	"recipes": {
 		"title": "My Recipes",
@@ -957,6 +949,44 @@
 		"burnedToday": "{{calories}} kcal burned"
 	},
 	"profile": {
+		"usernameHint": "Optional. Use it to sign in instead of your email. No spaces or @.",
+		"sessions": {
+			"title": "Sessions",
+			"desc": "Devices signed in to your account. Each session lasts one year.",
+			"current": "This device",
+			"lastSeen": "Last used: {{date}}",
+			"unknownDevice": "Unknown device",
+			"close": "Close",
+			"closeOthers": "Close other sessions",
+			"closeOthersConfirm": "You will need to sign in again on your other devices.",
+			"closed": "Session closed",
+			"closeError": "The session could not be closed",
+			"loadError": "Sessions could not be loaded."
+		},
+		"assistant": {
+			"title": "My assistant",
+			"desc": "Connect your AI assistant so it can read your recipes and public ones. If you allow it, it can also create and edit yours. It cannot delete or publish anything.",
+			"name": "Connection name",
+			"namePlaceholder": "For example, Laptop",
+			"allowEdit": "Allow creating and editing my recipes",
+			"create": "Create connection",
+			"createError": "The connection could not be created",
+			"keyOnce": "Copy the key now: it will not be shown again.",
+			"copyKey": "Copy key",
+			"howTo": "In your assistant, add an MCP server with this address and send the key in the “Authorization: Bearer” header.",
+			"copyAddress": "Copy address",
+			"copied": "Copied",
+			"copyError": "Could not copy",
+			"canEdit": "Reads and edits",
+			"readOnly": "Read only",
+			"lastUsed": "last used: {{date}}",
+			"neverUsed": "not used yet",
+			"remove": "Remove",
+			"removeConfirm": "“{{name}}” will lose access to your recipes.",
+			"removed": "Connection removed",
+			"removeError": "The connection could not be removed",
+			"loadError": "Connections could not be loaded."
+		},
 		"title": "Profile",
 		"macros": "Data & Macros",
 		"account": "Account",
@@ -1211,6 +1241,17 @@
 		"info": "Page {{current}} of {{total}}"
 	},
 	"admin": {
+		"createUser": "Create account",
+		"userCreated": "Account created",
+		"createUserError": "The account could not be created",
+		"optionalUsername": "Username to sign in (optional)",
+		"access": "Access",
+		"accessTitle": "Access for {{name}}",
+		"newPassword": "New password",
+		"newPasswordHint": "Leave it empty to keep the current one. Changing it closes their sessions and removes their connections.",
+		"ownPasswordHint": "Change your own password from your profile.",
+		"accessSaved": "Access updated",
+		"accessError": "Access could not be updated",
 		"title": "Administration",
 		"users": "Users",
 		"usersDesc": "Manage registered users and their roles",

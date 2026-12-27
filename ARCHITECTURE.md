@@ -34,7 +34,7 @@ recetas-react/
 │   │   └── styles/        # SCSS global, tokens, mixins
 │   ├── components/
 │   │   ├── pages/         # Páginas agrupadas por dominio
-│   │   │   ├── auth/      # Login, Register, AcceptInvite
+│   │   │   ├── auth/      # Login, AcceptInvite
 │   │   │   ├── recipe/    # Lista, detalle, formulario
 │   │   │   ├── ingredient/# Gestión de ingredientes
 │   │   │   ├── shopping/  # Lista de compra
@@ -62,7 +62,7 @@ recetas-react/
 │   ├── i18n/              # Traducciones ES/EN + proveedor
 │   ├── layouts/
 │   │   ├── Main/          # Layout con Header + Footer + nav
-│   │   └── Minimal/       # Layout sin nav (login/register)
+│   │   └── Minimal/       # Layout sin nav (login)
 │   ├── models/
 │   │   ├── domains/       # Interfaces TypeScript por dominio
 │   │   └── utils/         # Tipos utilitarios (Theme, etc.)
@@ -106,7 +106,6 @@ pages/recipe/
 
 ```
 /login                 → LoginContainer          (PublicOnlyRoutes)
-/register              → RegisterContainer        (PublicOnlyRoutes)
 /recipes               → RecipeListContainer      (ProtectedRoutes)
 /recipes/new           → RecipeFormContainer      (ProtectedRoutes)
 /recipes/:id           → RecipeDetailContainer    (ProtectedRoutes)
@@ -137,7 +136,7 @@ Cada servicio importa y usa `api.ts` (instancia única de `ApiClient`).
 
 | Servicio             | Fichero               | Principales funciones                                                                         |
 | -------------------- | --------------------- | --------------------------------------------------------------------------------------------- |
-| authService          | `auth.ts`             | login, register, logout, getUser, isAuthenticated, isAdmin, getMe                             |
+| authService          | `auth.ts`             | login, logout, getUser, isAuthenticated, isAdmin, getMe                             |
 | recipeService        | `recipe.ts`           | getAll, getAllPaginated, getById, create, update, delete, exportCsv, importFromCsv            |
 | ingredientService    | `ingredient.ts`       | getAll, create, update, delete, search                                                        |
 | ingredientTagService | `ingredientExtras.ts` | getTags, createTag, assign, unassign                                                          |

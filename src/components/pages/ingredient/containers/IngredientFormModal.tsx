@@ -1453,7 +1453,7 @@ export function IngredientFormModal({
 															onClick={() => startEditVariant(variant)}>
 															<EditIcon size={12} aria-hidden='true' />
 														</button>
-														{localVariants.length > 1 && (
+														{localVariants.length > 1 && (isUserAdmin || !isGlobalIngredient) && (
 															<button
 																className='btn-icon-small btn-danger'
 																type='button'

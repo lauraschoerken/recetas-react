@@ -2,22 +2,21 @@ import './AuthForm.scss'
 
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
 
 interface LoginFormProps {
-	onSubmit: (email: string, password: string) => void
+	onSubmit: (identifier: string, password: string) => void
 	error: string | null
 	loading: boolean
 }
 
 export function LoginForm({ onSubmit, error, loading }: LoginFormProps) {
 	const { t } = useTranslation()
-	const [email, setEmail] = useState('')
+	const [identifier, setIdentifier] = useState('')
 	const [password, setPassword] = useState('')
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault()
-		onSubmit(email, password)
+		onSubmit(identifier, password)
 	}
 
 	return (
@@ -30,21 +29,30 @@ export function LoginForm({ onSubmit, error, loading }: LoginFormProps) {
 					{error && <div className='auth-error'>{error}</div>}
 
 					<div className='form-group'>
-						<label className='form-label'>{t('auth.email')}</label>
+						<label className='form-label' htmlFor='login-identifier'>
+							{t('auth.identifier')}
+						</label>
 						<input
-							type='email'
+							id='login-identifier'
+							type='text'
 							className='form-input'
-							value={email}
-							onChange={(e) => setEmail(e.target.value)}
-							placeholder='tu@email.com'
+							value={identifier}
+							onChange={(e) => setIdentifier(e.target.value)}
+							autoComplete='username'
+							autoCapitalize='none'
+							spellCheck={false}
 							required
 						/>
 					</div>
 
 					<div className='form-group'>
-						<label className='form-label'>{t('auth.password')}</label>
+						<label className='form-label' htmlFor='login-password'>
+							{t('auth.password')}
+						</label>
 						<input
+							id='login-password'
 							type='password'
+							autoComplete='current-password'
 							className='form-input'
 							value={password}
 							onChange={(e) => setPassword(e.target.value)}
@@ -58,9 +66,7 @@ export function LoginForm({ onSubmit, error, loading }: LoginFormProps) {
 					</button>
 				</form>
 
-				<p className='auth-footer'>
-					{t('auth.noAccount')} <Link to='/register'>{t('auth.register')}</Link>
-				</p>
+				<p className='auth-footer'>{t('auth.noAccount')}</p>
 			</div>
 		</div>
 	)

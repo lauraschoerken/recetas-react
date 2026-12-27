@@ -72,27 +72,19 @@
 		"admin": "Administración"
 	},
 	"auth": {
+		"identifier": "Usuario o email",
+		"username": "Nombre de usuario",
 		"login": "Iniciar Sesión",
 		"loginSubtitle": "Accede a tus recetas",
 		"email": "Email",
 		"password": "Contraseña",
 		"loggingIn": "Entrando...",
 		"enter": "Entrar",
-		"noAccount": "¿No tienes cuenta?",
-		"register": "Regístrate",
-		"createAccount": "Crear cuenta",
-		"registerSubtitle": "Empieza a gestionar tus recetas",
+		"noAccount": "¿No tienes cuenta? Pídesela a quien administra.",
 		"name": "Nombre",
-		"yourName": "Tu nombre",
-		"confirmPassword": "Confirmar contraseña",
+		"yourName": "Tu nombre",
 		"passwordsDontMatch": "Las contraseñas no coinciden",
-		"passwordMinLength": "La contraseña debe tener al menos 6 caracteres",
-		"creatingAccount": "Creando cuenta...",
-		"createAccountBtn": "Crear cuenta",
-		"hasAccount": "¿Ya tienes cuenta?",
-		"loginLink": "Inicia sesión",
-		"loginError": "Error al iniciar sesión",
-		"registerError": "Error al crear cuenta"
+		"loginError": "Error al iniciar sesión"
 	},
 	"recipes": {
 		"title": "Mis Recetas",
@@ -961,6 +953,44 @@
 		"burnedToday": "{{calories}} kcal quemadas"
 	},
 	"profile": {
+		"usernameHint": "Opcional. Sirve para entrar en lugar del email. Sin espacios ni @.",
+		"sessions": {
+			"title": "Sesiones",
+			"desc": "Dispositivos donde has entrado con tu cuenta. Cada sesión dura un año.",
+			"current": "Este dispositivo",
+			"lastSeen": "Último uso: {{date}}",
+			"unknownDevice": "Dispositivo desconocido",
+			"close": "Cerrar",
+			"closeOthers": "Cerrar las demás sesiones",
+			"closeOthersConfirm": "Tendrás que volver a entrar en tus otros dispositivos.",
+			"closed": "Sesión cerrada",
+			"closeError": "No se pudo cerrar la sesión",
+			"loadError": "No se pudieron cargar las sesiones."
+		},
+		"assistant": {
+			"title": "Mi asistente",
+			"desc": "Conecta tu asistente de IA para que consulte tus recetas y las públicas. Si lo permites, también podrá crear y editar las tuyas. No puede borrar ni publicar nada.",
+			"name": "Nombre de la conexión",
+			"namePlaceholder": "Por ejemplo, Portátil",
+			"allowEdit": "Permitir crear y editar mis recetas",
+			"create": "Crear conexión",
+			"createError": "No se pudo crear la conexión",
+			"keyOnce": "Copia la clave ahora: no se volverá a mostrar.",
+			"copyKey": "Copiar clave",
+			"howTo": "En tu asistente, añade un servidor MCP con esta dirección y envía la clave en la cabecera «Authorization: Bearer».",
+			"copyAddress": "Copiar dirección",
+			"copied": "Copiado",
+			"copyError": "No se pudo copiar",
+			"canEdit": "Lee y edita",
+			"readOnly": "Solo lee",
+			"lastUsed": "último uso: {{date}}",
+			"neverUsed": "sin usar todavía",
+			"remove": "Quitar",
+			"removeConfirm": "«{{name}}» dejará de tener acceso a tus recetas.",
+			"removed": "Conexión quitada",
+			"removeError": "No se pudo quitar la conexión",
+			"loadError": "No se pudieron cargar las conexiones."
+		},
 		"title": "Perfil",
 		"macros": "Datos y Macros",
 		"account": "Cuenta",
@@ -1291,6 +1321,17 @@
 		"info": "Página {{current}} de {{total}}"
 	},
 	"admin": {
+		"createUser": "Crear cuenta",
+		"userCreated": "Cuenta creada",
+		"createUserError": "No se pudo crear la cuenta",
+		"optionalUsername": "Usuario para entrar (opcional)",
+		"access": "Acceso",
+		"accessTitle": "Acceso de {{name}}",
+		"newPassword": "Contraseña nueva",
+		"newPasswordHint": "Déjala vacía para no cambiarla. Al cambiarla se cierran sus sesiones y se quitan sus conexiones.",
+		"ownPasswordHint": "Cambia tu propia contraseña desde tu perfil.",
+		"accessSaved": "Acceso actualizado",
+		"accessError": "No se pudo actualizar el acceso",
 		"title": "Administración",
 		"users": "Usuarios",
 		"usersDesc": "Gestiona los usuarios registrados y sus roles",

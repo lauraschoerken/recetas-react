@@ -25,7 +25,7 @@ describe('AuthService', () => {
 
 	describe('login', () => {
 		it('stores token and user when login succeeds', async () => {
-			const data = { email: 'test@test.com', password: 'secret' }
+			const data = { identifier: 'test@test.com', password: 'secret' }
 			const response = {
 				token: 'jwt-token',
 				user: { id: 1, email: 'test@test.com', name: 'Test' },
@@ -36,25 +36,6 @@ describe('AuthService', () => {
 			const result = await authService.login(data)
 
 			expect(postMock).toHaveBeenCalledWith('/auth/login', data)
-			expect(localStorage.setItem).toHaveBeenCalledWith('token', response.token)
-			expect(localStorage.setItem).toHaveBeenCalledWith('user', JSON.stringify(response.user))
-			expect(result).toEqual(response)
-		})
-	})
-
-	describe('register', () => {
-		it('stores token and user when register succeeds', async () => {
-			const data = { email: 'new@test.com', password: 'secret', name: 'New User' }
-			const response = {
-				token: 'new-jwt-token',
-				user: { id: 2, email: 'new@test.com', name: 'New User' },
-			}
-
-			postMock.mockResolvedValue(response)
-
-			const result = await authService.register(data)
-
-			expect(postMock).toHaveBeenCalledWith('/auth/register', data)
 			expect(localStorage.setItem).toHaveBeenCalledWith('token', response.token)
 			expect(localStorage.setItem).toHaveBeenCalledWith('user', JSON.stringify(response.user))
 			expect(result).toEqual(response)
@@ -118,6 +99,7 @@ describe('AuthService', () => {
 		it('removes token and user from localStorage', () => {
 			authService.logout()
 
+			expect(postMock).toHaveBeenCalledWith('/auth/logout', {})
 			expect(localStorage.removeItem).toHaveBeenCalledWith('token')
 			expect(localStorage.removeItem).toHaveBeenCalledWith('user')
 		})

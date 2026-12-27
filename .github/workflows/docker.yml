@@ -1,24 +1,48 @@
-name: Build & Push Frontend Image
+name: Test & Publish Web Image
 
+# Se prueba en cada cambio. Solo master publica imagen y versión.
 on:
   push:
-    branches: [develop]
+    branches: [develop, master]
+  pull_request:
   workflow_dispatch:
 
 env:
   IMAGE: ghcr.io/lauraschoerken/recetas-front
 
+permissions:
+  contents: read
+
 jobs:
-  build:
-    name: Build & push recetas-front
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:run
+      - run: npm run build
+
+  publish:
+    name: Publish recetas-front
+    needs: test
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        run: echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GHCR
         uses: docker/login-action@v3
@@ -34,4 +58,16 @@ jobs:
           push: true
           tags: |
             ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ steps.version.outputs.value }}
             ${{ env.IMAGE }}:${{ github.sha }}
+
+      - name: Tag version
+        env:
+          TAG: v${{ steps.version.outputs.value }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
+            echo "$TAG ya existe"
+          else
+            git tag "$TAG"
+            git push origin "refs/tags/$TAG"
+          fi

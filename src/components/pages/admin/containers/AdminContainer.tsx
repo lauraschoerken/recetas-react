@@ -8,6 +8,8 @@ import { adminService, AdminUser, PendingIngredient, Proposal } from '@/services
 import { backupService } from '@/services/backup'
 import { useDialog } from '@/utils/dialog/DialogContext'
 
+import { CreateUserModal } from '../components/CreateUserModal'
+import { UserAccessModal } from '../components/UserAccessModal'
 import { IngredientAuditPanel } from './IngredientAuditPanel'
 
 type Tab = 'users' | 'audit' | 'pendingIngredients' | 'proposals' | 'backup'
@@ -17,6 +19,8 @@ export function AdminContainer() {
 	const { toast, confirm } = useDialog()
 	const [tab, setTab] = useState<Tab>('users')
 	const [users, setUsers] = useState<AdminUser[]>([])
+	const [accessUser, setAccessUser] = useState<AdminUser | null>(null)
+	const [creatingUser, setCreatingUser] = useState(false)
 	const [pendingIngredients, setPendingIngredients] = useState<PendingIngredient[]>([])
 	const [proposals, setProposals] = useState<Proposal[]>([])
 	const [loading, setLoading] = useState(false)
@@ -188,6 +192,12 @@ export function AdminContainer() {
 								<button type='submit' className='btn btn--secondary'>
 									{t('search')}
 								</button>
+								<button
+									type='button'
+									className='btn btn--primary'
+									onClick={() => setCreatingUser(true)}>
+									{t('admin.createUser')}
+								</button>
 							</form>
 							{users.length === 0 ? (
 								<p className='admin-container__empty'>{t('admin.noData')}</p>
@@ -197,6 +207,7 @@ export function AdminContainer() {
 										<tr>
 											<th>ID</th>
 											<th>{t('auth.name')}</th>
+											<th>{t('auth.username')}</th>
 											<th>{t('auth.email')}</th>
 											<th>{t('admin.status')}</th>
 											<th>{t('admin.joinedAt')}</th>
@@ -208,6 +219,7 @@ export function AdminContainer() {
 											<tr key={user.id}>
 												<td>{user.id}</td>
 												<td>{user.name}</td>
+												<td>{user.username || '—'}</td>
 												<td>{user.email}</td>
 												<td>
 													<span
@@ -217,6 +229,11 @@ export function AdminContainer() {
 												</td>
 												<td>{new Date(user.createdAt).toLocaleDateString()}</td>
 												<td className='admin-container__actions'>
+													<button
+														className='btn btn--secondary btn--sm'
+														onClick={() => setAccessUser(user)}>
+														{t('admin.access')}
+													</button>
 													<button
 														className='btn btn--secondary btn--sm'
 														onClick={() => handleRoleChange(user)}>
@@ -234,6 +251,27 @@ export function AdminContainer() {
 								</table>
 							)}
 						</div>
+					)}
+
+					{creatingUser && (
+						<CreateUserModal
+							onClose={() => setCreatingUser(false)}
+							onCreated={(user) => {
+								setUsers((prev) => [...prev, user])
+								setCreatingUser(false)
+							}}
+						/>
+					)}
+
+					{accessUser && (
+						<UserAccessModal
+							user={accessUser}
+							onClose={() => setAccessUser(null)}
+							onSaved={(updated) => {
+								setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)))
+								setAccessUser(null)
+							}}
+						/>
 					)}
 
 					{tab === 'audit' && <IngredientAuditPanel />}
