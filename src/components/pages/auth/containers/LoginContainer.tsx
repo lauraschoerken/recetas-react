@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import { authService } from '@/services/auth'
 
@@ -15,6 +15,7 @@ export function LoginContainer({ onLogin }: LoginContainerProps) {
 	const [error, setError] = useState<string | null>(null)
 	const [loading, setLoading] = useState(false)
 	const navigate = useNavigate()
+	const from = (useLocation().state as { from?: string } | null)?.from
 
 	const handleSubmit = async (identifier: string, password: string) => {
 		setError(null)
@@ -23,7 +24,7 @@ export function LoginContainer({ onLogin }: LoginContainerProps) {
 		try {
 			await authService.login({ identifier, password })
 			onLogin?.()
-			navigate('/recipes')
+			navigate(from ?? '/recipes')
 		} catch (err) {
 			setError(err instanceof Error ? err.message : t('auth.loginError'))
 		} finally {

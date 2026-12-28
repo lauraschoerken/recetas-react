@@ -963,6 +963,28 @@
 			"closeError": "The session could not be closed",
 			"loadError": "Sessions could not be loaded."
 		},
+		"panel": {
+			"title": "Household dashboard",
+			"desc": "Household reads your meals of the day and how many things you still have to buy. It cannot change anything.",
+			"since": "connected on {{date}}",
+			"remove": "Disconnect",
+			"removeConfirm": "Household will stop reading your account.",
+			"removed": "Household disconnected",
+			"removeError": "Could not disconnect",
+			"loadError": "Could not load the Household links",
+			"consentTitle": "Connect to Household",
+			"consentIntro": "Household will be able to read this from {{name}}:",
+			"consentLimits": "It will not see your health data, workouts or password, and it cannot change anything. You can disconnect it in your profile, under Sessions.",
+			"allow": "Allow",
+			"linkError": "Could not connect",
+			"invalid": "The connection link is not valid. Go back to Household and start again.",
+			"goHome": "Go to MealAgenda",
+			"scopes": {
+				"profile": "Your name in MealAgenda",
+				"mealplan": "The meals planned for each day",
+				"shopping": "How many things you still have to buy"
+			}
+		},
 		"assistant": {
 			"title": "My assistant",
 			"desc": "Connect your AI assistant so it can read your recipes and public ones. If you allow it, it can also create and edit yours. It cannot delete or publish anything.",

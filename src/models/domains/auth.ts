@@ -29,6 +29,22 @@ export interface CreatedAccessKey extends AccessKey {
 	key: string
 }
 
+/** Petición de Household para leer una cuenta. */
+export interface PanelConsent {
+	clientId: string
+	redirectUri: string
+	state: string
+	codeChallenge: string
+	codeChallengeMethod: string
+	scopes: string[]
+}
+
+export interface PanelLink {
+	id: string
+	createdAt: string
+	lastUsedAt: string | null
+}
+
 export interface AuthResponse {
 	user: User
 	token: string

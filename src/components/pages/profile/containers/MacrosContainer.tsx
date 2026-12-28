@@ -14,6 +14,7 @@ import {
 import { useDialog } from '@/utils/dialog/DialogContext'
 
 import { AssistantPanel } from '../components/AssistantPanel'
+import { PanelLinks } from '../components/PanelLinks'
 import { SessionsPanel } from '../components/SessionsPanel'
 
 type ProfileSection = 'macros' | 'account' | 'sessions' | 'assistant'
@@ -565,7 +566,12 @@ export function MacrosContainer() {
 						</>
 					)}
 
-					{activeSection === 'sessions' && <SessionsPanel />}
+					{activeSection === 'sessions' && (
+						<>
+							<SessionsPanel />
+							<PanelLinks />
+						</>
+					)}
 					{activeSection === 'assistant' && <AssistantPanel />}
 				</div>
 			</div>

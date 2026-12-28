@@ -1,7 +1,8 @@
-import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom'
+import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router-dom'
 
 import { LoginContainer } from '@/components/pages/auth/containers/LoginContainer'
 import { AlertsContainer } from '@/components/pages/alerts/containers/AlertsContainer'
+import { PanelConsentContainer } from '@/components/pages/auth/containers/PanelConsentContainer'
 import { AcceptInviteContainer } from '@/components/pages/auth/containers/AcceptInviteContainer'
 import { HomeContainer } from '@/components/pages/home/containers/HomeContainer'
 import { IngredientListContainer } from '@/components/pages/ingredient/containers/IngredientListContainer'
@@ -21,6 +22,16 @@ import { authService } from '@/services/auth'
 const ProtectedRoutes = () => {
 	if (!authService.isAuthenticated()) {
 		return <Navigate to='/login' replace />
+	}
+
+	return <Outlet />
+}
+
+/** La petición de Household no se pierde al pasar por el inicio de sesión. */
+const ConsentRoutes = () => {
+	const { pathname, search } = useLocation()
+	if (!authService.isAuthenticated()) {
+		return <Navigate to='/login' replace state={{ from: pathname + search }} />
 	}
 
 	return <Outlet />
@@ -54,6 +65,18 @@ export const router = createBrowserRouter([
 				children: [
 					{ index: true, element: <Navigate to='/login' replace /> },
 					{ path: 'login', element: <LoginContainer /> },
+				],
+			},
+		],
+	},
+	{
+		element: <ConsentRoutes />,
+		children: [
+			{
+				path: '/',
+				element: <IndexLayout layout='minimal' />,
+				children: [
+					{ path: 'integrations/household/authorize', element: <PanelConsentContainer /> },
 				],
 			},
 		],

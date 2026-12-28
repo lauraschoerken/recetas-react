@@ -967,6 +967,28 @@
 			"closeError": "No se pudo cerrar la sesión",
 			"loadError": "No se pudieron cargar las sesiones."
 		},
+		"panel": {
+			"title": "Panel Household",
+			"desc": "Household lee tus comidas del día y cuánto te falta por comprar. No puede cambiar nada.",
+			"since": "conectado el {{date}}",
+			"remove": "Desconectar",
+			"removeConfirm": "Household dejará de leer tu cuenta.",
+			"removed": "Household desconectado",
+			"removeError": "No se pudo desconectar",
+			"loadError": "No se pudieron cargar las conexiones con Household",
+			"consentTitle": "Conectar con Household",
+			"consentIntro": "Household podrá leer estos datos de {{name}}:",
+			"consentLimits": "No verá tu salud, tus entrenamientos ni tu contraseña, y no puede cambiar nada. Puedes desconectarlo en tu perfil, en Sesiones.",
+			"allow": "Permitir",
+			"linkError": "No se pudo conectar",
+			"invalid": "El enlace de conexión no es válido. Vuelve a Household y empieza de nuevo.",
+			"goHome": "Ir a MealAgenda",
+			"scopes": {
+				"profile": "Tu nombre en MealAgenda",
+				"mealplan": "Las comidas planificadas de cada día",
+				"shopping": "Cuántas cosas te faltan por comprar"
+			}
+		},
 		"assistant": {
 			"title": "Mi asistente",
 			"desc": "Conecta tu asistente de IA para que consulte tus recetas y las públicas. Si lo permites, también podrá crear y editar las tuyas. No puede borrar ni publicar nada.",
