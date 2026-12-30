@@ -87,6 +87,10 @@
 		"loginError": "Error logging in"
 	},
 	"recipes": {
+		"importSearching": "Searching…",
+		"importSearchError": "The search failed.",
+		"importSearchRetry": "Retry",
+		"importShowMore": "Show more",
 		"viewMine": "My recipes",
 		"viewPublic": "Explore public",
 		"duplicateTitle": "Recipe already exists",

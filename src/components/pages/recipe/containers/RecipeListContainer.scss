@@ -645,3 +645,55 @@
 	border-bottom-color: var(--primary-color);
 	color: var(--text-primary);
 }
+
+.import-picker {
+	margin-top: 0.75rem;
+}
+
+.import-picker__list {
+	display: grid;
+	gap: 0.5rem;
+	max-height: 18rem;
+	margin: 0.75rem 0;
+	padding: 0;
+	overflow-y: auto;
+	list-style: none;
+}
+
+.import-picker__option {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	width: 100%;
+	padding: 0.5rem;
+	background: none;
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius-sm);
+	color: var(--text-primary);
+	text-align: left;
+	cursor: pointer;
+
+	img,
+	.import-picker__no-image {
+		flex: none;
+		width: 3rem;
+		height: 3rem;
+		border-radius: var(--radius-sm);
+		background: var(--surface-0);
+		object-fit: cover;
+	}
+
+	strong,
+	small {
+		display: block;
+	}
+
+	small {
+		color: var(--text-secondary);
+	}
+
+	&.active {
+		border-color: var(--primary-color);
+		box-shadow: 0 0 0 1px var(--primary-color);
+	}
+}

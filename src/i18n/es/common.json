@@ -87,6 +87,10 @@
 		"loginError": "Error al iniciar sesión"
 	},
 	"recipes": {
+		"importSearching": "Buscando…",
+		"importSearchError": "La búsqueda ha fallado.",
+		"importSearchRetry": "Reintentar",
+		"importShowMore": "Mostrar más",
 		"viewMine": "Mis recetas",
 		"viewPublic": "Explorar públicas",
 		"title": "Mis Recetas",

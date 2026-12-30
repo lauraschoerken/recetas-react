@@ -1,6 +1,6 @@
 import './RecipeListContainer.scss'
 
-import { useCallback, useEffect, useMemo,useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
@@ -23,6 +23,7 @@ import { normalizeText } from '@/utils/normalize'
 import { getStoredPageSize } from '@/utils/pagination/usePagination'
 import { applyRecipeView, readRecipeView, RECIPE_VIEWS, RecipeView } from '@/utils/recipeView'
 
+import { ImportCandidate, ImportCandidatePicker } from '../components/ImportCandidatePicker'
 import { DEFAULT_FILTERS, RecipeFilters, RecipeFilterValues } from '../components/RecipeFilters'
 import { RecipeImportPreview } from '../components/RecipeImportPreview'
 import { RecipeList } from '../components/RecipeList'
@@ -124,19 +125,13 @@ export function RecipeListContainer() {
 			ingredientName: string
 			importedId: number | null
 			importedName: string
-			candidates: Array<{ id: number; name: string }>
+			candidates: ImportCandidate[]
 		}>
 		resolutions: Record<
 			string,
 			{ ingredientId?: number | null; name?: string; createNew?: boolean }
 		>
 	} | null>(null)
-	const [importSearchByConflict, setImportSearchByConflict] = useState<Record<string, string>>({})
-	const [importSearchResults, setImportSearchResults] = useState<
-		Record<string, Array<{ id: number; name: string }>>
-	>({})
-	const importSearchTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
-	const importSearchRequests = useRef<Record<string, number>>({})
 	const currentUser = authService.getUser()
 
 	// Selección múltiple
@@ -766,7 +761,6 @@ export function RecipeListContainer() {
 				toast.info(t('recipes.importedNone'))
 			}
 			setImportReview(null)
-			setImportSearchByConflict({})
 		} catch (err: unknown) {
 			const message = err instanceof Error ? err.message : ''
 			toast.error(
@@ -777,53 +771,6 @@ export function RecipeListContainer() {
 		} finally {
 			loadRecipes()
 		}
-	}
-
-	const getConflictCandidates = (conflict: {
-		key: string
-		candidates: Array<{ id: number; name: string }>
-	}) => {
-		const query = (importSearchByConflict[conflict.key] ?? '').trim().toLowerCase()
-		if (!query) return conflict.candidates
-		return (
-			importSearchResults[conflict.key] ??
-			conflict.candidates.filter((candidate) =>
-				normalizeText(candidate.name).includes(normalizeText(query))
-			)
-		)
-	}
-
-	const handleImportIngredientSearch = (conflictKey: string, value: string) => {
-		setImportSearchByConflict((prev) => ({ ...prev, [conflictKey]: value }))
-		const requestId = (importSearchRequests.current[conflictKey] ?? 0) + 1
-		importSearchRequests.current[conflictKey] = requestId
-		if (importSearchTimers.current[conflictKey]) {
-			clearTimeout(importSearchTimers.current[conflictKey])
-		}
-
-		const query = value.trim()
-		if (!query) {
-			setImportSearchResults((prev) => {
-				const next = { ...prev }
-				delete next[conflictKey]
-				return next
-			})
-			return
-		}
-
-		importSearchTimers.current[conflictKey] = setTimeout(async () => {
-			try {
-				const results = await ingredientService.search(query)
-				if (importSearchRequests.current[conflictKey] !== requestId) return
-				setImportSearchResults((prev) => ({
-					...prev,
-					[conflictKey]: results.map(({ id, name }) => ({ id, name })),
-				}))
-			} catch {
-				if (importSearchRequests.current[conflictKey] !== requestId) return
-				setImportSearchResults((prev) => ({ ...prev, [conflictKey]: [] }))
-			}
-		}, 250)
 	}
 
 	const handleImportPdf = async (file: File, inputEl: HTMLInputElement) => {
@@ -1241,7 +1188,6 @@ export function RecipeListContainer() {
 						) : (
 							<div className='import-review-list'>
 								{importReview.conflicts.map((conflict) => {
-									const candidates = getConflictCandidates(conflict)
 									const chosen = importReview.resolutions[conflict.key]
 									return (
 										<article key={conflict.key} className='import-review-item'>
@@ -1280,48 +1226,27 @@ export function RecipeListContainer() {
 														<span>{t('recipes.importReviewUnmatched')}</span>
 													)}
 												</div>
-												<input
-													type='text'
-													value={importSearchByConflict[conflict.key] ?? ''}
-													placeholder={t('recipes.importReviewSearchPlaceholder')}
-													onChange={(e) =>
-														handleImportIngredientSearch(conflict.key, e.target.value)
-													}
-												/>
 											</div>
-
-											<div className='import-review-candidates'>
-												{candidates.length === 0 ? (
-													<div className='import-review-empty'>
-														{t('recipes.importReviewNoMatches')}
-													</div>
-												) : (
-													candidates.map((candidate) => (
-														<button
-															key={candidate.id}
-															type='button'
-															className={`btn ${chosen?.ingredientId === candidate.id ? 'btn-primary' : 'btn-outline'} btn-sm`}
-															onClick={() => {
-																setImportReview((prev) => {
-																	if (!prev) return prev
-																	return {
-																		...prev,
-																		resolutions: {
-																			...prev.resolutions,
-																			[conflict.key]: {
-																				ingredientId: candidate.id,
-																				name: candidate.name,
-																			},
+											<ImportCandidatePicker
+												candidates={conflict.candidates}
+												chosenId={chosen?.ingredientId ?? undefined}
+												onChoose={(candidate) =>
+													setImportReview((prev) =>
+														prev
+															? {
+																	...prev,
+																	resolutions: {
+																		...prev.resolutions,
+																		[conflict.key]: {
+																			ingredientId: candidate.id,
+																			name: candidate.name,
 																		},
-																	}
-																})
-															}}
-															title={candidate.name}>
-															{candidate.name}
-														</button>
-													))
-												)}
-											</div>
+																	},
+																}
+															: prev
+													)
+												}
+											/>
 										</article>
 									)
 								})}

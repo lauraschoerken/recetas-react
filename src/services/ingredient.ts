@@ -46,10 +46,11 @@ export interface CreateConversionData {
 }
 
 class IngredientService {
-	async search(query: string): Promise<Ingredient[]> {
+	async search(query: string, limit?: number): Promise<Ingredient[]> {
 		const q = query.trim()
 		if (!q) return []
-		return api.get<Ingredient[]>(`/ingredients/search?q=${encodeURIComponent(q)}`)
+		const more = limit ? `&limit=${limit}` : ''
+		return api.get<Ingredient[]>(`/ingredients/search?q=${encodeURIComponent(q)}${more}`)
 	}
 
 	async getAll(): Promise<Ingredient[]> {
