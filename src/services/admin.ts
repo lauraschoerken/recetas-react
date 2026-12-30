@@ -1,5 +1,31 @@
 import { api } from '@/services/api'
 
+export interface AuditRecent {
+	type: 'recipe' | 'ingredient'
+	id: number
+	name: string
+	creatorName: string | null
+	status: string
+	createdAt: string
+}
+
+export interface RecipeFinding {
+	id: number
+	title: string
+	issues: string[]
+}
+
+export interface AuditEvent {
+	id: number
+	entityType: 'recipe' | 'ingredient'
+	entityId: number
+	action: 'CREATE' | 'UPDATE' | 'DELETE'
+	label: string | null
+	actorName: string | null
+	fields: string[]
+	createdAt: string
+}
+
 export interface ExternalImage {
 	url: string
 	uses: Array<{ type: string; id: number; name: string }>
@@ -217,11 +243,44 @@ class AdminService {
 		return api.post('/admin/ingredients/external/import', candidate)
 	}
 
+	async recentItems(): Promise<AuditRecent[]> {
+		return api.get('/admin/audit/recent')
+	}
+
+	async recipeQuality(
+		issue: string,
+		page: number
+	): Promise<{ items: RecipeFinding[]; total: number }> {
+		return api.get(`/admin/audit/recipes?${new URLSearchParams({ issue, page: String(page) })}`)
+	}
+
+	async dismissFinding(
+		type: 'recipe' | 'ingredient',
+		entityId: number,
+		rule: string
+	): Promise<void> {
+		await api.post('/admin/audit/dismiss', { type, entityId, rule })
+	}
+
+	async auditHistory(
+		record: { type: string; id: number } | null,
+		page: number
+	): Promise<{ items: AuditEvent[]; total: number }> {
+		const query = new URLSearchParams({ page: String(page) })
+		if (record) {
+			query.set('type', record.type)
+			query.set('entityId', String(record.id))
+		}
+		return api.get(`/admin/audit/history?${query}`)
+	}
+
 	async externalImages(): Promise<ExternalImage[]> {
 		return api.get('/admin/media/external')
 	}
 
-	async migrateImages(urls: string[]): Promise<{ results: Array<{ url: string; result: string; error?: string }> }> {
+	async migrateImages(
+		urls: string[]
+	): Promise<{ results: Array<{ url: string; result: string; error?: string }> }> {
 		return api.post('/admin/media/migrate', { urls })
 	}
 

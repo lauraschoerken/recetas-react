@@ -1730,6 +1730,42 @@
 				"productOverride": "custom product",
 				"store": "store"
 			}
+		},
+		"dataAudit": {
+			"title": "Activity and quality",
+			"description": "Read only. History keeps which fields changed, who and when, for one year.",
+			"recent": "Recently created",
+			"quality": "Recipe quality",
+			"history": "History",
+			"issue": "Issue",
+			"anyIssue": "Any issue",
+			"dismiss": "Mark as false positive",
+			"unknown": "Not recorded",
+			"error": "The audit could not be loaded.",
+			"rule": {
+				"NO_IMAGE": "No photo",
+				"NO_INSTRUCTIONS": "No instructions",
+				"NO_CONTENT": "No ingredients",
+				"UNKNOWN_NUTRITION": "Incomplete nutrition",
+				"POSSIBLE_DUPLICATE": "Possible duplicate"
+			},
+			"type": {
+				"recipe": "Recipe",
+				"ingredient": "Ingredient"
+			},
+			"action": {
+				"CREATE": "Created",
+				"UPDATE": "Changed",
+				"DELETE": "Removed"
+			},
+			"status": {
+				"PUBLIC": "Public",
+				"PRIVATE": "Private",
+				"GLOBAL": "Global",
+				"PENDING": "Pending",
+				"REJECTED": "Rejected",
+				"ARCHIVED": "Removed"
+			}
 		}
 	},
 	"media": {

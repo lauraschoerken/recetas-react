@@ -1730,6 +1730,42 @@
 				"productOverride": "producto personalizado",
 				"store": "tienda"
 			}
+		},
+		"dataAudit": {
+			"title": "Actividad y calidad",
+			"description": "Solo lectura. El historial guarda qué campos cambiaron, quién y cuándo, durante un año.",
+			"recent": "Creado hace poco",
+			"quality": "Calidad de recetas",
+			"history": "Historial",
+			"issue": "Problema",
+			"anyIssue": "Cualquier problema",
+			"dismiss": "Marcar como falso positivo",
+			"unknown": "No registrado",
+			"error": "No se ha podido cargar la auditoría.",
+			"rule": {
+				"NO_IMAGE": "Sin foto",
+				"NO_INSTRUCTIONS": "Sin instrucciones",
+				"NO_CONTENT": "Sin ingredientes",
+				"UNKNOWN_NUTRITION": "Nutrición incompleta",
+				"POSSIBLE_DUPLICATE": "Posible duplicada"
+			},
+			"type": {
+				"recipe": "Receta",
+				"ingredient": "Ingrediente"
+			},
+			"action": {
+				"CREATE": "Creado",
+				"UPDATE": "Modificado",
+				"DELETE": "Eliminado"
+			},
+			"status": {
+				"PUBLIC": "Pública",
+				"PRIVATE": "Privado",
+				"GLOBAL": "Global",
+				"PENDING": "Pendiente",
+				"REJECTED": "Rechazado",
+				"ARCHIVED": "Eliminada"
+			}
 		}
 	},
 	"media": {

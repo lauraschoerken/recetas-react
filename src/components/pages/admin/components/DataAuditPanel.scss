@@ -1,0 +1,45 @@
+.data-audit {
+	margin-bottom: 2rem;
+
+	ul {
+		margin: 0.75rem 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.5rem 0;
+		border-bottom: 1px solid var(--border-color);
+		overflow-wrap: anywhere;
+	}
+
+	small {
+		flex: 1;
+		color: var(--text-secondary);
+	}
+
+	select {
+		max-width: 20rem;
+		margin-top: 0.75rem;
+	}
+}
+
+.data-audit__views {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.data-audit__issue {
+	background: none;
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius-sm);
+	padding: 0.125rem 0.5rem;
+	color: var(--text-secondary);
+	cursor: pointer;
+}

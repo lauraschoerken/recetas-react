@@ -11,6 +11,7 @@ import { thumbnail } from '@/utils/thumbnail'
 
 import { CreateUserModal } from '../components/CreateUserModal'
 import { UserAccessModal } from '../components/UserAccessModal'
+import { DataAuditPanel } from '../components/DataAuditPanel'
 import { ExternalImagesPanel } from '../components/ExternalImagesPanel'
 import { ExternalIngredientImportPanel } from './ExternalIngredientImportPanel'
 import { IngredientAuditPanel } from './IngredientAuditPanel'
@@ -382,6 +383,7 @@ export function AdminContainer() {
 
 					{tab === 'audit' && (
 						<div id='admin-panel-audit' role='tabpanel' aria-labelledby='admin-tab-audit'>
+							<DataAuditPanel />
 							<IngredientAuditPanel />
 						</div>
 					)}
