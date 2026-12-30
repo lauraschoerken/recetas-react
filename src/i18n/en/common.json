@@ -1713,13 +1713,37 @@
 			"completed": "{{count}} images stored locally",
 			"error": "The image copy could not be completed",
 			"summary": "Checked: {{checked}} · Copied: {{localized}} · Already local: {{skipped}}",
-			"failures": "{{count}} images could not be copied"
+			"failures": "{{count}} images could not be copied",
+			"externalTitle": "Images in external links",
+			"externalList": "Show inventory",
+			"copyList": "Copy list",
+			"migrate": "Store {{count}} on the server",
+			"migrateConfirm": "{{count}} images will be downloaded and {{uses}} references changed. If a download fails, its link stays.",
+			"migrateResult": "{{done}} stored, {{failed}} failed.",
+			"externalEmpty": "No external images left.",
+			"type": {
+				"user": "profile",
+				"recipe": "recipe",
+				"ingredient": "ingredient",
+				"ingredientOverride": "custom ingredient",
+				"product": "product",
+				"productOverride": "custom product",
+				"store": "store"
+			}
 		}
 	},
 	"media": {
 		"upload": "Upload image",
 		"uploading": "Uploading...",
 		"uploaded": "Image stored on the server",
-		"uploadError": "The image could not be uploaded"
+		"uploadError": "The image could not be uploaded",
+		"fromServer": "From server",
+		"serverTitle": "Photos on the server",
+		"serverHelp": "Your photos and your household’s. Picking one does not duplicate it.",
+		"serverUnused": "Uploaded, not used",
+		"serverMine": "Mine",
+		"serverHousehold": "Household",
+		"serverError": "The photos could not be loaded.",
+		"serverEmpty": "No photos match."
 	}
 }

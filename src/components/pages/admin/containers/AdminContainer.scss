@@ -976,3 +976,21 @@
 		text-align: center;
 	}
 }
+
+.external-images__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.external-images__list {
+	margin: 0.75rem 0;
+	padding: 0;
+	list-style: none;
+	overflow-wrap: anywhere;
+
+	small {
+		display: block;
+		color: var(--text-secondary);
+	}
+}

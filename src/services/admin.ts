@@ -1,5 +1,10 @@
 import { api } from '@/services/api'
 
+export interface ExternalImage {
+	url: string
+	uses: Array<{ type: string; id: number; name: string }>
+}
+
 export interface SupermarketPriceResult {
 	query: string
 	offers: {
@@ -210,6 +215,14 @@ class AdminService {
 
 	async importExternalIngredient(candidate: ExternalFoodCandidate): Promise<PendingIngredient> {
 		return api.post('/admin/ingredients/external/import', candidate)
+	}
+
+	async externalImages(): Promise<ExternalImage[]> {
+		return api.get('/admin/media/external')
+	}
+
+	async migrateImages(urls: string[]): Promise<{ results: Array<{ url: string; result: string; error?: string }> }> {
+		return api.post('/admin/media/migrate', { urls })
 	}
 
 	async syncMedia(): Promise<MediaSyncResult> {

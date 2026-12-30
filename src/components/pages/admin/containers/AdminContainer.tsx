@@ -11,6 +11,7 @@ import { thumbnail } from '@/utils/thumbnail'
 
 import { CreateUserModal } from '../components/CreateUserModal'
 import { UserAccessModal } from '../components/UserAccessModal'
+import { ExternalImagesPanel } from '../components/ExternalImagesPanel'
 import { ExternalIngredientImportPanel } from './ExternalIngredientImportPanel'
 import { IngredientAuditPanel } from './IngredientAuditPanel'
 import { SupermarketPricesPanel } from './SupermarketPricesPanel'
@@ -430,6 +431,7 @@ export function AdminContainer() {
 										: t('admin.media.sync')}
 								</button>
 							</div>
+							<ExternalImagesPanel />
 							{mediaSyncResult && (
 								<div className='admin-container__media-result'>
 									<p>
