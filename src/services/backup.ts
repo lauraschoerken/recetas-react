@@ -1,5 +1,7 @@
 import JSZip from 'jszip'
 
+import { parseCsv } from '@/utils/csv'
+
 import { api } from '@/services/api'
 
 interface BackupData {
@@ -22,6 +24,7 @@ class BackupService {
 		exportDate: string
 		version: string
 		files: Record<string, string>
+		manifest?: unknown
 	}> {
 		return api.get('/backup/export/csv')
 	}
@@ -74,11 +77,11 @@ class BackupService {
 		const csvData = await this.exportCsv()
 		const date = new Date().toISOString().split('T')[0]
 		const zip = new JSZip()
+		// Las colecciones vacías también van: «vacío» no es lo mismo que «no incluido».
 		for (const [name, csvContent] of Object.entries(csvData.files)) {
-			if (csvContent) {
-				zip.file(`${name}.csv`, csvContent)
-			}
+			zip.file(`${name}.csv`, csvContent)
 		}
+		if (csvData.manifest) zip.file('manifest.json', JSON.stringify(csvData.manifest, null, 2))
 		const blob = await zip.generateAsync({ type: 'blob' })
 		const url = URL.createObjectURL(blob)
 		const a = document.createElement('a')
@@ -134,7 +137,7 @@ class BackupService {
 		results: Record<string, { created: number; skipped: number; updated: number }>
 	}> {
 		const text = await file.text()
-		const rows = this.parseCsv(text)
+		const rows = parseCsv(text)
 		if (rows.length === 0) throw new Error('CSV vacío')
 
 		const key = this.detectEntityFromHeaders(Object.keys(rows[0]))
@@ -159,7 +162,7 @@ class BackupService {
 			const baseName = entry.name.split('/').pop() || entry.name
 			const key = baseName.replace(/\.csv$/i, '')
 			const content = await entry.async('string')
-			const rows = this.parseCsv(content)
+			const rows = parseCsv(content)
 			if (rows.length > 0) {
 				csvByKey[key] = rows
 			}
@@ -177,6 +180,8 @@ class BackupService {
 		if (headers.includes('title') && headers.includes('instructions')) return 'recipes'
 		if (headers.includes('name') && headers.includes('unit')) return 'ingredients'
 		if (headers.includes('plannedDate')) return 'weekPlans'
+		if (headers.includes('performedAt')) return 'workouts'
+		if (headers.includes('defaultAddCaloriesToGoal')) return 'workoutTemplates'
 		if (headers.includes('location') && headers.includes('quantity')) return 'homeItems'
 		if (headers.includes('purchased')) return 'shoppingItems'
 		if (headers.includes('minQuantity') && headers.includes('ingredientName')) {
@@ -279,6 +284,10 @@ class BackupService {
 			}))
 		}
 
+		// Los tipos los pone el servidor, que conoce las columnas.
+		if (csvByKey.workoutTemplates) data.workoutTemplates = csvByKey.workoutTemplates
+		if (csvByKey.workouts) data.workouts = csvByKey.workouts
+
 		if (csvByKey.thresholds_ingredients || csvByKey.thresholds_recipes) {
 			data.thresholds = {
 				ingredients: (csvByKey.thresholds_ingredients || []).map((row) => ({
@@ -320,46 +329,6 @@ class BackupService {
 		results: Record<string, { created: number; skipped: number; updated: number }>
 	}> {
 		return this.importSingleCsv(file, 'keep')
-	}
-
-	parseCsv(text: string): Record<string, string>[] {
-		const lines = text.split('\n').filter((l) => l.trim())
-		if (lines.length < 2) return []
-		const headers = lines[0].split(',').map((h) => h.trim())
-		const rows: Record<string, string>[] = []
-		for (let i = 1; i < lines.length; i++) {
-			const values = this.splitCsvLine(lines[i])
-			const row: Record<string, string> = {}
-			headers.forEach((h, idx) => {
-				row[h] = values[idx] || ''
-			})
-			rows.push(row)
-		}
-		return rows
-	}
-
-	private splitCsvLine(line: string): string[] {
-		const result: string[] = []
-		let current = ''
-		let inQuotes = false
-		for (let i = 0; i < line.length; i++) {
-			const ch = line[i]
-			if (ch === '"') {
-				if (inQuotes && line[i + 1] === '"') {
-					current += '"'
-					i++
-				} else {
-					inQuotes = !inQuotes
-				}
-			} else if (ch === ',' && !inQuotes) {
-				result.push(current)
-				current = ''
-			} else {
-				current += ch
-			}
-		}
-		result.push(current)
-		return result
 	}
 }
 
