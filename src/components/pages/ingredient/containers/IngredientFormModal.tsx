@@ -35,11 +35,7 @@ const tagNameDistance = (left: string, right: string) => {
 		row[0] = j
 		for (let i = 1; i <= a.length; i += 1) {
 			const saved = row[i]
-			row[i] = Math.min(
-				row[i] + 1,
-				row[i - 1] + 1,
-				previous + (a[i - 1] === b[j - 1] ? 0 : 1)
-			)
+			row[i] = Math.min(row[i] + 1, row[i - 1] + 1, previous + (a[i - 1] === b[j - 1] ? 0 : 1))
 			previous = saved
 		}
 	}
@@ -187,7 +183,9 @@ function BasicFields({
 				{imageUrl && (
 					<div className='ifm-img-preview'>
 						<img
-							src={thumbnail(imageUrl, 320)} loading='lazy' decoding='async'
+							src={thumbnail(imageUrl, 320)}
+							loading='lazy'
+							decoding='async'
 							alt='Preview'
 							onError={(e) => (e.currentTarget.style.display = 'none')}
 						/>
@@ -626,9 +624,7 @@ export function IngredientFormModal({
 				v.fat.trim() ||
 				v.fiber.trim()
 		)
-		const shouldUseDefaultRawVariant =
-			!defaultName?.trim() &&
-			!hasExplicitVariantInfo
+		const shouldUseDefaultRawVariant = !defaultName?.trim() && !hasExplicitVariantInfo
 
 		const validVariants = newVariants
 			.filter((v) => v.name.trim())
@@ -652,7 +648,8 @@ export function IngredientFormModal({
 				fiber: undefined,
 			})
 		}
-		if (!validVariants.some((v) => v.isDefault) && validVariants.length > 0) validVariants[0].isDefault = true
+		if (!validVariants.some((v) => v.isDefault) && validVariants.length > 0)
+			validVariants[0].isDefault = true
 
 		try {
 			const created = await ingredientService.create({
@@ -1825,30 +1822,36 @@ export function IngredientFormModal({
 									{creatingNewTag ? (
 										<div>
 											<div className='ing-tags-panel__create'>
-											<input
-												type='text'
-												value={newTagInput}
-												onChange={(e) => setNewTagInput(e.target.value)}
-												placeholder={t('tags.name')}
-												className='ing-tags-panel__input'
-												autoFocus
-												onKeyDown={(e) => e.key === 'Enter' && handleCreateTagInline()}
-											/>
-											<button
-												type='button'
-												className='ing-tags-panel__btn-create'
-												onClick={handleCreateTagInline}>
-												{t('tags.createNew')}
-											</button>
-											<button
-												type='button'
-												className='ing-tags-panel__btn-cancel'
-												onClick={() => setCreatingNewTag(false)}>
-												{t('cancel')}
-											</button>
+												<input
+													type='text'
+													value={newTagInput}
+													onChange={(e) => setNewTagInput(e.target.value)}
+													placeholder={t('tags.name')}
+													className='ing-tags-panel__input'
+													autoFocus
+													onKeyDown={(e) => e.key === 'Enter' && handleCreateTagInline()}
+												/>
+												<button
+													type='button'
+													className='ing-tags-panel__btn-create'
+													onClick={handleCreateTagInline}>
+													{t('tags.createNew')}
+												</button>
+												<button
+													type='button'
+													className='ing-tags-panel__btn-cancel'
+													onClick={() => setCreatingNewTag(false)}>
+													{t('cancel')}
+												</button>
 											</div>
 											{tagSuggestions.length > 0 && (
-												<div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginTop: '0.5rem' }}>
+												<div
+													style={{
+														display: 'flex',
+														flexWrap: 'wrap',
+														gap: '0.4rem',
+														marginTop: '0.5rem',
+													}}>
 													<span className='ing-tags-panel__empty'>{t('tags.similar')}</span>
 													{tagSuggestions.map((tag) => (
 														<button

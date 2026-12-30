@@ -88,9 +88,7 @@ class PdfService {
 		return api.post<Recipe>('/pdf/recipe/import', { html })
 	}
 
-	async importRecipesFromPdf(
-		file: File
-	): Promise<{
+	async importRecipesFromPdf(file: File): Promise<{
 		importedCount: number
 		skippedCount: number
 		skipped: { title: string; id: number }[]

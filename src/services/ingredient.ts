@@ -1,6 +1,8 @@
 import type { DailyNutrition, Ingredient, IngredientVariant, UnitConversion } from '@/models'
 import { api } from '@/services/api'
 
+import type { BulkResult } from '@/utils/bulkResults'
+
 export type { DailyNutrition, Ingredient, IngredientVariant, UnitConversion } from '@/models'
 
 export interface CreateIngredientData {
@@ -197,6 +199,10 @@ class IngredientService {
 
 	async getConversions(ingredientId: number): Promise<UnitConversion[]> {
 		return api.get<UnitConversion[]>(`/ingredients/${ingredientId}/conversions`)
+	}
+
+	async proposeMany(ids: number[]): Promise<{ results: BulkResult[] }> {
+		return api.post<{ results: BulkResult[] }>('/ingredients/propose', { ids })
 	}
 
 	// Proponer ingrediente PRIVATE al admin (lo pasa a PENDING)

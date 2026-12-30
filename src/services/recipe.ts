@@ -6,6 +6,8 @@ const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(
 const API_PREFIX = (import.meta.env.VITE_API_PREFIX as string | undefined) ?? '/api'
 const RECIPE_API_URL = API_MODE === 'mock' ? '' : `${API_BASE}${API_PREFIX}`
 
+import type { BulkResult } from '@/utils/bulkResults'
+
 export interface RecipeImportIngredientPreview {
 	name?: string
 	ingredientName?: string
@@ -64,6 +66,17 @@ export const recipeService = {
 	async getAll(): Promise<Recipe[]> {
 		const result = await api.get<{ data: Recipe[]; total: number }>('/recipes')
 		return result.data
+	},
+
+	async setVisibility(ids: number[], isPublic: boolean, preview = false) {
+		return api.post<{ results: BulkResult[]; exposedIngredients: string[] }>(
+			'/recipes/visibility',
+			{
+				ids,
+				isPublic,
+				preview,
+			}
+		)
 	},
 
 	/** En el orden pedido; las que ya no se pueden ver o están ocultas no vuelven. */

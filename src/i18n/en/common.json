@@ -87,6 +87,12 @@
 		"loginError": "Error logging in"
 	},
 	"recipes": {
+		"bulkPublish": "Make public",
+		"bulkPrivate": "Make private",
+		"bulkPreview": "{{changed}} will change, {{unchanged}} are already like that and {{failed}} cannot be changed.",
+		"bulkExposed": "These ingredients will become visible ({{count}}): {{names}}.",
+		"bulkResult": "{{changed}} changed, {{unchanged}} unchanged, {{failed}} failed.",
+		"bulkError": "The visibility could not be changed.",
 		"recentTitle": "Recently viewed",
 		"recentClear": "Clear history",
 		"importSearching": "Searching…",
@@ -442,6 +448,12 @@
 		"exportRecipe": "Export recipe (PDF or JSON)"
 	},
 	"ingredients": {
+		"proposeMany": "Propose several",
+		"proposeManyHelp": "The private ingredients you pick are sent for review. They are not published until approved.",
+		"proposeManyEmpty": "You have no private ingredients left to propose.",
+		"proposeManySend": "Send {{count}} for review",
+		"proposeManyResult": "{{changed}} sent, {{unchanged}} unchanged, {{failed}} failed.",
+		"proposeManyError": "They could not be sent.",
 		"filterRejected": "Rejected",
 		"authorUnknown": "No author (catalogue)",
 		"title": "Ingredients",

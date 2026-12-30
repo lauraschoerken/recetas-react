@@ -232,7 +232,10 @@ class AdminService {
 		pageSize: number
 		summary: Record<IngredientAuditIssue, number>
 	}> {
-		const query = new URLSearchParams({ page: String(params.page), pageSize: String(params.pageSize) })
+		const query = new URLSearchParams({
+			page: String(params.page),
+			pageSize: String(params.pageSize),
+		})
 		if (params.search) query.set('search', params.search)
 		if (params.issue && params.issue !== 'ALL') query.set('issue', params.issue)
 		return api.get(`/admin/ingredients/audit?${query}`)
@@ -246,7 +249,9 @@ class AdminService {
 		return api.post('/admin/ingredients/audit/import', { payload, dryRun: true })
 	}
 
-	async importIngredients(payload: unknown): Promise<IngredientImportPreview & { updated: number }> {
+	async importIngredients(
+		payload: unknown
+	): Promise<IngredientImportPreview & { updated: number }> {
 		return api.post('/admin/ingredients/audit/import', { payload, dryRun: false })
 	}
 

@@ -3,7 +3,13 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CalendarAddIcon, DeleteIcon, DislikeIcon, EditIcon, LikeIcon } from '@/components/shared/icons'
+import {
+	CalendarAddIcon,
+	DeleteIcon,
+	DislikeIcon,
+	EditIcon,
+	LikeIcon,
+} from '@/components/shared/icons'
 import { IngredientThreshold } from '@/services/alert'
 import { Ingredient, IngredientVariant } from '@/services/ingredient'
 import { UserStore } from '@/services/store'
@@ -150,7 +156,9 @@ export function IngredientCard({
 				tabIndex={0}
 				onKeyDown={(e) => e.key === 'Enter' && onEdit?.(ingredient)}>
 				{ingredient.imageUrl ? (
-					<div className='card-cover' style={{ backgroundImage: `url(${thumbnail(ingredient.imageUrl, 640)})` }}>
+					<div
+						className='card-cover'
+						style={{ backgroundImage: `url(${thumbnail(ingredient.imageUrl, 640)})` }}>
 						<div className='card-info-overlay'>
 							<span className='ingredient-name is-over-image'>{capitalizedName}</span>
 							<p className='card-macros is-over-image'>
@@ -215,7 +223,11 @@ export function IngredientCard({
 							onToggleDislike(ingredient)
 						}}
 						title={t(isDisliked ? 'ingredients.removeDisliked' : 'ingredients.markDisliked')}>
-						{isDisliked ? <LikeIcon size={14} aria-hidden='true' /> : <DislikeIcon size={14} aria-hidden='true' />}
+						{isDisliked ? (
+							<LikeIcon size={14} aria-hidden='true' />
+						) : (
+							<DislikeIcon size={14} aria-hidden='true' />
+						)}
 					</button>
 				)}
 				<button

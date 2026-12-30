@@ -1,7 +1,19 @@
-import type { GarminWorkoutPreview, Workout, WorkoutInput, WorkoutTemplate, WorkoutTemplateInput } from '@/models'
+import type {
+	GarminWorkoutPreview,
+	Workout,
+	WorkoutInput,
+	WorkoutTemplate,
+	WorkoutTemplateInput,
+} from '@/models'
 import { api } from '@/services/api'
 
-export type { GarminWorkoutPreview, Workout, WorkoutInput, WorkoutTemplate, WorkoutTemplateInput } from '@/models'
+export type {
+	GarminWorkoutPreview,
+	Workout,
+	WorkoutInput,
+	WorkoutTemplate,
+	WorkoutTemplateInput,
+} from '@/models'
 
 export const workoutService = {
 	list(startDate?: string, endDate?: string): Promise<Workout[]> {
@@ -19,7 +31,9 @@ export const workoutService = {
 	remove(id: number): Promise<void> {
 		return api.delete<void>(`/workouts/${id}`)
 	},
-	importJson(payload: unknown): Promise<{ templatesImported: number; importedCount: number; entries: Workout[] }> {
+	importJson(
+		payload: unknown
+	): Promise<{ templatesImported: number; importedCount: number; entries: Workout[] }> {
 		const parsed = typeof payload === 'string' ? JSON.parse(payload) : payload
 		return api.post('/workouts/import', parsed)
 	},

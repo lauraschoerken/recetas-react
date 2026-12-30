@@ -59,7 +59,11 @@ class ProductService {
 		return api.get<ProductThreshold[]>('/products/thresholds')
 	}
 
-	async addToShoppingList(id: number, quantity: number, unit: string): Promise<{ added: number; isDisliked: boolean }> {
+	async addToShoppingList(
+		id: number,
+		quantity: number,
+		unit: string
+	): Promise<{ added: number; isDisliked: boolean }> {
 		return api.post<{ added: number; isDisliked: boolean }>('/shopping-list/add-product', {
 			productId: id,
 			quantity,

@@ -44,7 +44,9 @@ export const shoppingService = {
 		return api.post<AddWeekPlanResult>('/week-plan', data)
 	},
 
-	async importWeekPlanJson(payload: unknown): Promise<{ importedCount: number; entries: WeekPlan[] }> {
+	async importWeekPlanJson(
+		payload: unknown
+	): Promise<{ importedCount: number; entries: WeekPlan[] }> {
 		const parsed = typeof payload === 'string' ? JSON.parse(payload) : payload
 		const entries: WeekPlanImportEntry[] = Array.isArray(parsed)
 			? parsed
@@ -52,7 +54,9 @@ export const shoppingService = {
 				? ((parsed as { entries: WeekPlanImportEntry[] }).entries ?? [])
 				: []
 		if (entries.length === 0) throw new Error('El JSON no contiene entradas')
-		return api.post<{ importedCount: number; entries: WeekPlan[] }>('/week-plan/import', { entries })
+		return api.post<{ importedCount: number; entries: WeekPlan[] }>('/week-plan/import', {
+			entries,
+		})
 	},
 
 	async removeFromWeekPlan(id: number): Promise<void> {
@@ -89,7 +93,9 @@ export const shoppingService = {
 	async addManualItems(
 		items: { ingredientId: number; quantity: number; unit: string }[]
 	): Promise<{ added: number; dislikedIngredientIds: number[] }> {
-		return api.post<{ added: number; dislikedIngredientIds: number[] }>('/shopping-list/add', { items })
+		return api.post<{ added: number; dislikedIngredientIds: number[] }>('/shopping-list/add', {
+			items,
+		})
 	},
 
 	async deleteManualItem(ingredientId: number): Promise<void> {

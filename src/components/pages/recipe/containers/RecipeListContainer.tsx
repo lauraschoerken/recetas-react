@@ -17,6 +17,7 @@ import { ingredientService } from '@/services/ingredient'
 import { IngredientTag, ingredientTagService } from '@/services/ingredientExtras'
 import { pdfService } from '@/services/pdf'
 import { Recipe, RecipeImportPreviewItem, recipeService } from '@/services/recipe'
+import { countResults } from '@/utils/bulkResults'
 import { useDialog } from '@/utils/dialog/DialogContext'
 import { downloadJson } from '@/utils/exporters'
 import { normalizeText } from '@/utils/normalize'
@@ -270,6 +271,35 @@ export function RecipeListContainer() {
 	useEffect(() => {
 		loadRecipes()
 	}, [loadRecipes])
+
+	const changeVisibility = async (isPublic: boolean) => {
+		const ids = Array.from(selectedIds)
+		try {
+			const preview = await recipeService.setVisibility(ids, isPublic, true)
+			const { changed, unchanged, failed } = countResults(preview.results)
+			const exposed = preview.exposedIngredients
+			const confirmed = await confirm({
+				title: t(isPublic ? 'recipes.bulkPublish' : 'recipes.bulkPrivate'),
+				message: [
+					t('recipes.bulkPreview', { changed, unchanged, failed }),
+					exposed.length > 0 &&
+						t('recipes.bulkExposed', { count: exposed.length, names: exposed.join(', ') }),
+				]
+					.filter(Boolean)
+					.join(' '),
+				type: 'warning',
+			})
+			if (!confirmed || changed === 0) return
+
+			const applied = countResults((await recipeService.setVisibility(ids, isPublic)).results)
+			toast[applied.failed ? 'error' : 'success'](t('recipes.bulkResult', applied))
+			// Solo quedan marcadas las que fallaron, para reintentarlas.
+			setSelectedIds(new Set(applied.failedIds))
+			await loadRecipes()
+		} catch {
+			toast.error(t('recipes.bulkError'))
+		}
+	}
 
 	const handleDelete = async (id: number) => {
 		const recipeToDelete = recipes.find((recipe) => recipe.id === id)
@@ -1015,6 +1045,12 @@ export function RecipeListContainer() {
 						onClick={() => setSelectedIds(new Set(visibleRecipes.map((r) => r.id)))}>
 						{t('recipes.selectAll')}
 					</button>
+					<button className='btn btn-outline btn-sm' onClick={() => changeVisibility(true)}>
+						{t('recipes.bulkPublish')}
+					</button>
+					<button className='btn btn-outline btn-sm' onClick={() => changeVisibility(false)}>
+						{t('recipes.bulkPrivate')}
+					</button>
 					<button className='btn btn-outline btn-sm' onClick={() => setShowExportModal(true)}>
 						{t('recipes.exportRecipes')}
 					</button>
@@ -1076,9 +1112,11 @@ export function RecipeListContainer() {
 				))}
 			</nav>
 
-			{currentUser && view !== 'hidden' && currentPage === 1 && !search && activeFilterCount === 0 && (
-				<RecentRecipes userId={currentUser.id} />
-			)}
+			{currentUser &&
+				view !== 'hidden' &&
+				currentPage === 1 &&
+				!search &&
+				activeFilterCount === 0 && <RecentRecipes userId={currentUser.id} />}
 
 			{filtersOpen && (
 				<RecipeFilters

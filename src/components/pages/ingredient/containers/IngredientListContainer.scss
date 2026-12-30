@@ -722,3 +722,11 @@
 		grid-column: span 1;
 	}
 }
+
+.propose-many-list {
+	max-height: 18rem;
+	margin: 0 0 1rem;
+	padding: 0;
+	overflow-y: auto;
+	list-style: none;
+}

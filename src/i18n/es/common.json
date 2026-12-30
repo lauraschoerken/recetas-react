@@ -87,6 +87,12 @@
 		"loginError": "Error al iniciar sesión"
 	},
 	"recipes": {
+		"bulkPublish": "Hacer públicas",
+		"bulkPrivate": "Hacer privadas",
+		"bulkPreview": "Cambiarán {{changed}}, {{unchanged}} ya estaban así y {{failed}} no se pueden cambiar.",
+		"bulkExposed": "Quedarán a la vista estos ingredientes ({{count}}): {{names}}.",
+		"bulkResult": "{{changed}} cambiadas, {{unchanged}} sin cambios, {{failed}} con error.",
+		"bulkError": "No se ha podido cambiar la visibilidad.",
 		"recentTitle": "Últimas visitadas",
 		"recentClear": "Borrar historial",
 		"importSearching": "Buscando…",
@@ -442,6 +448,12 @@
 		"exportRecipe": "Exportar receta (PDF o JSON)"
 	},
 	"ingredients": {
+		"proposeMany": "Proponer varios",
+		"proposeManyHelp": "Los ingredientes privados elegidos se envían a revisión. No se publican hasta que se aprueben.",
+		"proposeManyEmpty": "No tienes ingredientes privados por proponer.",
+		"proposeManySend": "Enviar {{count}} a revisión",
+		"proposeManyResult": "{{changed}} enviados, {{unchanged}} sin cambios, {{failed}} con error.",
+		"proposeManyError": "No se han podido enviar.",
 		"filterRejected": "Rechazados",
 		"authorUnknown": "Sin autor (catálogo)",
 		"title": "Ingredientes",

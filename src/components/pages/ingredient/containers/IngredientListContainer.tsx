@@ -13,6 +13,7 @@ import { alertService, IngredientThreshold } from '@/services/alert'
 import { authService } from '@/services/auth'
 import { Ingredient, ingredientService, UpdateIngredientData } from '@/services/ingredient'
 import { IngredientTag, ingredientTagService } from '@/services/ingredientExtras'
+import { ProposeManyModal } from '../components/ProposeManyModal'
 import { shoppingService } from '@/services/shopping'
 import { storeService, UserStore } from '@/services/store'
 import { useDialog } from '@/utils/dialog/DialogContext'
@@ -87,6 +88,7 @@ export function IngredientListContainer() {
 	const [addingToWeekPlan, setAddingToWeekPlan] = useState(false)
 
 	// Modo compra
+	const [proposingMany, setProposingMany] = useState(false)
 	const [shoppingMode, setShoppingMode] = useState(false)
 	const [shoppingQuantities, setShoppingQuantities] = useState<Record<number, number>>({})
 	const [dislikedIngredientIds, setDislikedIngredientIds] = useState<Set<number>>(new Set())
@@ -314,7 +316,6 @@ export function IngredientListContainer() {
 			.then(setAuthors)
 			.catch(() => setAuthors([]))
 	}, [])
-
 
 	const handleSearchChange = (value: string) => {
 		setLocalSearch(value)
@@ -700,6 +701,9 @@ export function IngredientListContainer() {
 						<ShoppingCartIcon size={16} aria-hidden='true' />
 						{t('ingredients.shoppingMode')}
 					</button>
+					<button className='btn btn-outline' onClick={() => setProposingMany(true)}>
+						{t('ingredients.proposeMany')}
+					</button>
 					<button className='btn btn-primary' onClick={() => setShowCreateModal(true)}>
 						{t('ingredients.new')}
 					</button>
@@ -746,9 +750,10 @@ export function IngredientListContainer() {
 						{tagReview.conflicts.map((conflict) => {
 							const search = tagSearches[conflict.key] ?? ''
 							const normalizedSearch = normalizeText(search)
-							const options = (normalizedSearch
-								? reviewTags.filter((tag) => normalizeText(tag.name).includes(normalizedSearch))
-								: conflict.candidates
+							const options = (
+								normalizedSearch
+									? reviewTags.filter((tag) => normalizeText(tag.name).includes(normalizedSearch))
+									: conflict.candidates
 							).slice(0, 10)
 							const selected = tagReview.resolutions[conflict.key]
 							return (
@@ -767,7 +772,13 @@ export function IngredientListContainer() {
 										}
 										placeholder={t('ingredients.tagReviewSearch')}
 									/>
-									<div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.5rem' }}>
+									<div
+										style={{
+											display: 'flex',
+											flexWrap: 'wrap',
+											gap: '0.5rem',
+											marginTop: '0.5rem',
+										}}>
 										{options.map((tag) => (
 											<button
 												key={tag.id}
@@ -777,12 +788,12 @@ export function IngredientListContainer() {
 													setTagReview((previous) =>
 														previous
 															? {
-																...previous,
-																resolutions: {
-																	...previous.resolutions,
-																	[conflict.key]: { tagId: tag.id },
-																},
-															  }
+																	...previous,
+																	resolutions: {
+																		...previous.resolutions,
+																		[conflict.key]: { tagId: tag.id },
+																	},
+																}
 															: previous
 													)
 												}>
@@ -797,16 +808,16 @@ export function IngredientListContainer() {
 												setTagReview((previous) =>
 													previous
 														? {
-															...previous,
-															resolutions: {
-																...previous.resolutions,
-																[conflict.key]: {
-																	createNew: true,
-																	name,
-																	color: conflict.color,
+																...previous,
+																resolutions: {
+																	...previous.resolutions,
+																	[conflict.key]: {
+																		createNew: true,
+																		name,
+																		color: conflict.color,
+																	},
 																},
-															},
-														  }
+															}
 														: previous
 												)
 											}}>
@@ -891,9 +902,7 @@ export function IngredientListContainer() {
 							<input
 								type='checkbox'
 								checked={showOnlyDisliked}
-								onChange={(event) =>
-									updateParam('disliked', event.target.checked ? 'true' : null)
-								}
+								onChange={(event) => updateParam('disliked', event.target.checked ? 'true' : null)}
 							/>
 							{t('ingredients.onlyDisliked')}
 						</label>
@@ -1201,8 +1210,7 @@ export function IngredientListContainer() {
 								onUpdate={handleUpdate}
 								onDelete={
 									isAdmin ||
-									(ingredient.status !== 'GLOBAL' &&
-										ingredient.createdByUserId === currentUser?.id)
+									(ingredient.status !== 'GLOBAL' && ingredient.createdByUserId === currentUser?.id)
 										? handleDelete
 										: undefined
 								}
@@ -1292,6 +1300,15 @@ export function IngredientListContainer() {
 						</div>
 					</div>
 				</div>
+			)}
+			{proposingMany && (
+				<ProposeManyModal
+					onClose={() => setProposingMany(false)}
+					onDone={() => {
+						setProposingMany(false)
+						window.location.reload()
+					}}
+				/>
 			)}
 		</div>
 	)
