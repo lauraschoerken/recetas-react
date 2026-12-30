@@ -37,3 +37,9 @@
 		color: var(--text-secondary);
 	}
 }
+
+.image-upload-actions {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}

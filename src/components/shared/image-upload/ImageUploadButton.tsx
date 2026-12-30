@@ -43,20 +43,22 @@ export function ImageUploadButton({ scope, onUploaded, disabled }: ImageUploadBu
 				onChange={handleFile}
 				hidden
 			/>
-			<button
-				type='button'
-				className='btn btn-outline btn-sm'
-				disabled={disabled || uploading}
-				onClick={() => inputRef.current?.click()}>
-				{uploading ? t('media.uploading') : t('media.upload')}
-			</button>
-			<button
-				type='button'
-				className='btn btn-outline btn-sm'
-				disabled={disabled}
-				onClick={() => setBrowsing(true)}>
-				{t('media.fromServer')}
-			</button>
+			<span className='image-upload-actions'>
+				<button
+					type='button'
+					className='btn btn-outline btn-sm'
+					disabled={disabled || uploading}
+					onClick={() => inputRef.current?.click()}>
+					{uploading ? t('media.uploading') : t('media.upload')}
+				</button>
+				<button
+					type='button'
+					className='btn btn-outline btn-sm'
+					disabled={disabled}
+					onClick={() => setBrowsing(true)}>
+					{t('media.fromServer')}
+				</button>
+			</span>
 			{browsing && <ServerImagePicker onChoose={onUploaded} onClose={() => setBrowsing(false)} />}
 		</>
 	)
