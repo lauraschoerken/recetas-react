@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { api } from '@/services/api'
 import { Ingredient, ingredientService } from '@/services/ingredient'
 import { ingredientTagService } from '@/services/ingredientExtras'
-import { ShoppingItem, shoppingService } from '@/services/shopping'
+import { DislikedItem, ShoppingItem, shoppingService } from '@/services/shopping'
 import { storeService, UserStore } from '@/services/store'
 import { useDialog } from '@/utils/dialog/DialogContext'
 import { downloadJson } from '@/utils/exporters'
@@ -20,6 +20,8 @@ const STORAGE_KEY_QTY_OVERRIDES = 'shopping_qty_overrides'
 const STORAGE_KEY_UNIT_OVERRIDES = 'shopping_unit_overrides'
 
 type SortOption = 'nameAsc' | 'nameDesc' | 'qtyDesc' | 'qtyAsc' | 'tagAsc' | 'storeAsc'
+type ShoppingSort = SortOption | 'priceAsc' | 'priceDesc'
+type PriceOffer = { price: number; retailer: string }
 
 function applyFiltersAndSort(
 	items: ShoppingItem[],
@@ -30,7 +32,8 @@ function applyFiltersAndSort(
 		search?: string
 		tagId?: number | null
 		storeId?: number | null
-		sort: SortOption
+		sort: ShoppingSort
+		prices?: ReadonlyMap<string, PriceOffer | null>
 	}
 ): ShoppingItem[] {
 	let result = items
@@ -53,6 +56,16 @@ function applyFiltersAndSort(
 	}
 	return [...result].sort((a, b) => {
 		switch (opts.sort) {
+			case 'priceAsc':
+			case 'priceDesc': {
+				const priceA = opts.prices?.get(a.name.trim())?.price
+				const priceB = opts.prices?.get(b.name.trim())?.price
+				if (priceA == null && priceB != null) return 1
+				if (priceA != null && priceB == null) return -1
+				const difference = (priceA ?? 0) - (priceB ?? 0)
+				return (opts.sort === 'priceAsc' ? difference : -difference) ||
+					a.name.localeCompare(b.name, 'es')
+			}
 			case 'nameDesc':
 				return b.name.localeCompare(a.name, 'es')
 			case 'qtyAsc':
@@ -129,9 +142,10 @@ function getEffectiveQtyAndUnit(
 }
 
 export function ShoppingListContainer() {
-	const { t } = useTranslation()
-	const { toast } = useDialog()
+	const { t, i18n } = useTranslation()
+	const { toast, confirm } = useDialog()
 	const [allItems, setAllItems] = useState<ShoppingItem[]>([])
+	const [dislikedItems, setDislikedItems] = useState<DislikedItem[]>([])
 	const [excludedItems, setExcludedItems] = useState<Set<number>>(new Set())
 	const [checkedItems, setCheckedItems] = useState<Set<number>>(new Set())
 	const [loading, setLoading] = useState(true)
@@ -161,7 +175,11 @@ export function ShoppingListContainer() {
 	const [filterSearch, setFilterSearch] = useState('')
 	const [filterTagId, setFilterTagId] = useState<number | null>(null)
 	const [filterStoreId, setFilterStoreId] = useState<number | null>(null)
-	const [sortBy, setSortBy] = useState<SortOption>('nameAsc')
+	const [sortBy, setSortBy] = useState<ShoppingSort>('nameAsc')
+	const [groupByTag, setGroupByTag] = useState(false)
+	const [prices, setPrices] = useState(new Map<string, PriceOffer | null>())
+	const [loadingPrices, setLoadingPrices] = useState(false)
+	const [priceError, setPriceError] = useState('')
 
 	// Modal de exportar (con su propia config independiente)
 	const [showExportModal, setShowExportModal] = useState(false)
@@ -204,7 +222,51 @@ export function ShoppingListContainer() {
 		tagId: filterTagId,
 		storeId: filterStoreId,
 		sort: sortBy,
+		prices,
 	})
+
+	const grouping = groupByTag ? 'tagAsc' : sortBy
+	const priceQueries = [...new Set(displayedItems
+		.map((item) => item.name.trim())
+		.filter((name) => name.length >= 2 && name.length <= 120))]
+	const pendingPriceQueries = priceQueries.filter((name) => !prices.has(name))
+	const priceBatch = (pendingPriceQueries.length ? pendingPriceQueries : priceQueries).slice(0, 10)
+	const euros = new Intl.NumberFormat(i18n.resolvedLanguage || 'es', {
+		style: 'currency', currency: 'EUR',
+	})
+	const priceLabels: Record<number, string> = {}
+	for (const item of displayedItems) {
+		const name = item.name.trim()
+		if (!prices.has(name)) continue
+		const offer = prices.get(name)
+		priceLabels[item.ingredientId] = offer
+			? t('shopping.packPrice', { price: euros.format(offer.price), retailer: offer.retailer })
+			: t('shopping.noExactPrice')
+	}
+
+	const lookupPrices = async () => {
+		if (!priceBatch.length || loadingPrices) return
+		setLoadingPrices(true)
+		setPriceError('')
+		try {
+			const results = await api.post<{ query: string; offer: PriceOffer | null }[]>(
+				'/shopping-list/supermarket-prices', { queries: priceBatch }
+			)
+			setPrices((previous) => {
+				const next = new Map(previous)
+				if (!pendingPriceQueries.length) {
+					for (const name of priceQueries) next.delete(name)
+				}
+				for (const { query, offer } of results) next.set(query, offer)
+				return next
+			})
+		} catch (error) {
+			setPriceError(error instanceof Error && error.message === 'SUPERMARKET_PRICE_RATE_LIMIT'
+				? 'admin.prices.rateLimit' : 'admin.prices.searchError')
+		} finally {
+			setLoadingPrices(false)
+		}
+	}
 
 	// Items que se exportarán (con filtros del modal de exportar)
 	const exportItems = applyFiltersAndSort(visibleItems, tagMap, storeIngredientSets, stores, {
@@ -216,8 +278,12 @@ export function ShoppingListContainer() {
 	const loadShoppingList = async () => {
 		setLoading(true)
 		try {
-			const data = await shoppingService.getShoppingList()
+			const [data, exclusions] = await Promise.all([
+				shoppingService.getShoppingList(),
+				shoppingService.getDislikes(),
+			])
 			setAllItems(data)
+			setDislikedItems(exclusions)
 			if (data.length > 0) {
 				ingredientTagService
 					.getBulkTagAssignments(data.map((i) => i.ingredientId))
@@ -228,6 +294,34 @@ export function ShoppingListContainer() {
 			console.error('Error al cargar la lista de la compra')
 		} finally {
 			setLoading(false)
+		}
+	}
+
+	const handleMarkDisliked = async (ingredientId: number) => {
+		try {
+			await shoppingService.markIngredientDisliked(ingredientId)
+			setAllItems((current) =>
+				current.map((item) =>
+					item.ingredientId === ingredientId ? { ...item, isDisliked: true } : item
+				)
+			)
+			setDislikedItems(await shoppingService.getDislikes())
+			toast.success(t('shopping.dislikedSaved'))
+		} catch {
+			toast.error(t('shopping.dislikedError'))
+		}
+	}
+
+	const handleRemoveDislike = async (entry: DislikedItem) => {
+		try {
+			await shoppingService.removeDislike(entry.type, entry.id)
+			setDislikedItems((current) =>
+				current.filter((item) => !(item.type === entry.type && item.id === entry.id))
+			)
+			toast.success(t('shopping.dislikedRemoved'))
+			await loadShoppingList()
+		} catch {
+			toast.error(t('shopping.dislikedError'))
 		}
 	}
 
@@ -338,6 +432,18 @@ export function ShoppingListContainer() {
 
 	const handleAddItem = async () => {
 		if (!addSelectedIngredient || addQty <= 0) return
+		const disliked = dislikedItems.some(
+			(entry) => entry.type === 'ingredient' && entry.id === addSelectedIngredient.id
+		)
+		if (disliked) {
+			const proceed = await confirm({
+				title: t('shopping.dislikedWarningTitle'),
+				message: t('shopping.dislikedWarning', { name: addSelectedIngredient.name }),
+				confirmText: t('shopping.buyAnyway'),
+				type: 'warning',
+			})
+			if (!proceed) return
+		}
 		try {
 			await shoppingService.addManualItems([
 				{ ingredientId: addSelectedIngredient.id, quantity: addQty, unit: addUnit },
@@ -535,16 +641,55 @@ export function ShoppingListContainer() {
 				)}
 				<select
 					className='form-select'
+					aria-label={t('shopping.sortList')}
 					value={sortBy}
-					onChange={(e) => setSortBy(e.target.value as SortOption)}>
+					onChange={(e) => setSortBy(e.target.value as ShoppingSort)}>
 					<option value='nameAsc'>{t('shopping.sortNameAsc')}</option>
 					<option value='nameDesc'>{t('shopping.sortNameDesc')}</option>
 					<option value='qtyDesc'>{t('shopping.sortQtyDesc')}</option>
 					<option value='qtyAsc'>{t('shopping.sortQtyAsc')}</option>
+					<option value='priceAsc'>{t('shopping.sortPriceAsc')}</option>
+					<option value='priceDesc'>{t('shopping.sortPriceDesc')}</option>
 					{allTags.length > 0 && <option value='tagAsc'>{t('shopping.sortTagAsc')}</option>}
 					{stores.length > 0 && <option value='storeAsc'>{t('shopping.sortStoreAsc')}</option>}
 				</select>
+				{allTags.length > 0 && (
+					<label className='shopping-group-option'>
+						<input type='checkbox' checked={groupByTag} onChange={(e) => setGroupByTag(e.target.checked)} />
+						{t('shopping.groupByCategory')}
+					</label>
+				)}
 			</div>
+			{priceQueries.length > 0 && (
+				<div className='shopping-price-controls'>
+					<button type='button' className='btn btn-outline btn-sm' disabled={loadingPrices}
+						onClick={() => void lookupPrices()}>
+						{loadingPrices ? t('loading') : pendingPriceQueries.length
+							? t('shopping.lookupPrices', { count: priceBatch.length })
+							: t('admin.prices.refresh')}
+					</button>
+					<small>{t('shopping.priceLookupHint')}</small>
+					{priceError && <p role='alert'>{t(priceError)}</p>}
+				</div>
+			)}
+
+			{dislikedItems.length > 0 && (
+				<section className='shopping-disliked-panel'>
+					<h2>{t('shopping.dislikedListTitle')}</h2>
+					<p>{t('shopping.dislikedListHint')}</p>
+					<div className='shopping-disliked-list'>
+						{dislikedItems.map((entry) => (
+							<div className='shopping-disliked-entry' key={`${entry.type}-${entry.id}`}>
+								<span>{entry.name}</span>
+								<small>{t(`shopping.dislikedType.${entry.type}`)}</small>
+								<button className='btn btn-outline btn-sm' onClick={() => void handleRemoveDislike(entry)}>
+									{t('shopping.removeDisliked')}
+								</button>
+							</div>
+						))}
+					</div>
+				</section>
+			)}
 
 			{/* ── Excluidos ──────────────────────────────────────── */}
 			{showReview && excludedItemsList.length > 0 && (
@@ -579,14 +724,14 @@ export function ShoppingListContainer() {
 				<>
 					{(() => {
 						// Cuando se ordena por tag o tienda, agrupamos visualmente
-						if (sortBy === 'tagAsc' || sortBy === 'storeAsc') {
+						if (displayedItems.length > 0 && (grouping === 'tagAsc' || grouping === 'storeAsc')) {
 							const groups: { label: string; items: ShoppingItem[] }[] = []
 							const seen = new Map<string, ShoppingItem[]>()
-							const noLabel = sortBy === 'tagAsc' ? t('shopping.noCategory') : t('shopping.noStore')
+							const noLabel = grouping === 'tagAsc' ? t('shopping.noCategory') : t('shopping.noStore')
 
 							for (const item of displayedItems) {
 								let label: string
-								if (sortBy === 'tagAsc') {
+								if (grouping === 'tagAsc') {
 									label = (tagMap[String(item.ingredientId)] ?? [])[0]?.name ?? noLabel
 								} else {
 									label =
@@ -610,9 +755,11 @@ export function ShoppingListContainer() {
 								<ShoppingList
 									key={label}
 									items={groupItems}
+									priceLabels={priceLabels}
 									checkedItems={checkedItems}
 									onToggle={handleToggle}
 									onExclude={handleExclude}
+									onDislike={handleMarkDisliked}
 									sectionTitle={label}
 									quantityOverrides={quantityOverrides}
 									onQuantityOverride={handleQuantityOverride}
@@ -626,9 +773,11 @@ export function ShoppingListContainer() {
 						return (
 							<ShoppingList
 								items={displayedItems}
+								priceLabels={priceLabels}
 								checkedItems={checkedItems}
 								onToggle={handleToggle}
 								onExclude={handleExclude}
+								onDislike={handleMarkDisliked}
 								quantityOverrides={quantityOverrides}
 								onQuantityOverride={handleQuantityOverride}
 								unitOverrides={unitOverrides}
@@ -642,6 +791,18 @@ export function ShoppingListContainer() {
 								className='btn btn-primary btn-sm'
 								onClick={async () => {
 									const itemsToMark = displayedItems.filter((i) => checkedItems.has(i.ingredientId))
+									const disliked = itemsToMark.filter((item) => item.isDisliked)
+									if (disliked.length > 0) {
+										const proceed = await confirm({
+											title: t('shopping.dislikedWarningTitle'),
+											message: t('shopping.dislikedPurchaseWarning', {
+												names: disliked.map((item) => item.name).join(', '),
+											}),
+											confirmText: t('shopping.buyAnyway'),
+											type: 'warning',
+										})
+										if (!proceed) return
+									}
 									try {
 										await api.post('/shopping-list/mark-purchased', {
 											items: itemsToMark.map((i) => {

@@ -3,13 +3,16 @@ import './RecipeForm.scss'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 
+import { ImageUploadButton } from '@/components/shared/image-upload/ImageUploadButton'
 import { IngredientItem, IngredientsList } from '@/components/shared/ingredients-list'
 import { MarkdownEditor } from '@/components/shared/markdown-editor/MarkdownEditor'
 import { StepsList } from '@/components/shared/steps-list'
 import { api } from '@/services/api'
-import { CreateComponentData, CreateRecipeData, Recipe } from '@/services/recipe'
+import { CreateComponentData, CreateRecipeData, Recipe, recipeService } from '@/services/recipe'
 import { normalizeText } from '@/utils/normalize'
+import { thumbnail } from '@/utils/thumbnail'
 
 import { ComponentsEditor } from './features/ComponentsEditor'
 import { IncludedRecipe, IncludedRecipes } from './features/IncludedRecipes'
@@ -86,6 +89,7 @@ export function RecipeForm({
 }: RecipeFormProps) {
 	const { t } = useTranslation()
 	const [title, setTitle] = useState(initialData?.title || '')
+	const [similarRecipes, setSimilarRecipes] = useState<Recipe[]>([])
 	const [description, setDescription] = useState(initialData?.description || '')
 	const [imageUrl, setImageUrl] = useState(initialData?.imageUrl || '')
 	const [cookTimeMinutes, setCookTimeMinutes] = useState(initialData?.cookTimeMinutes || 0)
@@ -103,6 +107,20 @@ export function RecipeForm({
 	const [servings, setServings] = useState(initialData?.servings || 4)
 	const [isPublic, setIsPublic] = useState(initialData?.isPublic ?? true)
 	const [defaultLocation, setDefaultLocation] = useState(initialData?.defaultLocation || '')
+
+	useEffect(() => {
+		if (title.trim().length < 3) {
+			setSimilarRecipes([])
+			return
+		}
+		const timer = window.setTimeout(() => {
+			recipeService
+				.suggestions(title.trim(), initialData?.id)
+				.then(setSimilarRecipes)
+				.catch(() => setSimilarRecipes([]))
+		}, 350)
+		return () => window.clearTimeout(timer)
+	}, [title, initialData?.id])
 	const [showNutritionDetails, setShowNutritionDetails] = useState(false)
 	const [activeSection, setActiveSection] = useState('general')
 
@@ -135,6 +153,7 @@ export function RecipeForm({
 				name: capitalizeFirst(i.name),
 				quantity: i.quantity ?? 0,
 				unit: i.unit,
+				purpose: i.purpose,
 				isFromDatabase: true,
 				databaseId: i.id,
 				baseUnit: (i.ingredientBaseUnit || i.unit) as 'g' | 'ml' | undefined,
@@ -537,12 +556,14 @@ export function RecipeForm({
 			servings,
 			isPublic,
 			defaultLocation: defaultLocation || undefined,
-			ingredients: validIngredients.map((i) => ({
+			ingredients: validIngredients.map((i, index) => ({
 				name: i.name,
 				quantity: i.quantity,
 				unit: i.unit,
 				variantId: i.variantId || undefined,
 				cookedVariantId: i.cookedVariantId || undefined,
+				purpose: i.purpose?.trim() || undefined,
+				sortOrder: index,
 			})),
 			components: allComponents,
 			// Macros manuales
@@ -984,6 +1005,17 @@ export function RecipeForm({
 								placeholder={t('recipes.titlePlaceholder')}
 							/>
 							{formErrors.title && <p className='field-error'>{formErrors.title}</p>}
+							{similarRecipes.length > 0 && (
+								<div className='recipe-similar-warning' role='status'>
+									<strong>{t('recipes.similarRecipesFound')}</strong>
+									{similarRecipes.slice(0, 4).map((recipe) => (
+										<Link key={recipe.id} to={`/recipes/${recipe.id}`} target='_blank'>
+											{recipe.title} · {recipe.authorName || `#${recipe.userId}`}
+										</Link>
+									))}
+									<small>{t('recipes.similarRecipesHint')}</small>
+								</div>
+							)}
 						</div>
 
 						<div className='form-group' role='group' aria-labelledby='recipe-description-label'>
@@ -1005,16 +1037,17 @@ export function RecipeForm({
 							<div className='image-url-input'>
 								<input
 									id='recipe-image-url'
-									type='url'
+									type='text'
 									className='form-input'
 									value={imageUrl}
 									onChange={(e) => setImageUrl(e.target.value)}
 									placeholder={t('recipes.imagePlaceholder')}
 								/>
+								<ImageUploadButton scope='recipes' onUploaded={setImageUrl} />
 								{imageUrl && (
 									<div className='image-preview'>
 										<img
-											src={imageUrl}
+											src={thumbnail(imageUrl, 640)} loading='lazy' decoding='async'
 											alt='Preview'
 											onError={(e) => (e.currentTarget.style.display = 'none')}
 										/>

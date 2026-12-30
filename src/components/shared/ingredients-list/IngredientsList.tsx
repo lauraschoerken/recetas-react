@@ -11,7 +11,6 @@ import {
 } from '@/components/shared/ingredient-states-panel'
 import { api } from '@/services/api'
 import { Ingredient } from '@/services/ingredient'
-import { normalizeText } from '@/utils/normalize'
 
 interface UnitConversion {
 	id: number
@@ -24,6 +23,7 @@ export interface IngredientItem {
 	name: string
 	quantity: number
 	unit: string
+	purpose?: string | null
 	variantId?: number | null
 	variantName?: string
 	cookedVariantId?: number | null
@@ -200,15 +200,6 @@ export function IngredientsList({
 		)
 	}
 
-	const isSuggestionAlreadySelected = (ingredientId: string, suggestion: Suggestion): boolean => {
-		const normalizedSuggestionName = normalizeText(suggestion.name)
-		return ingredients.some((ing) => {
-			if (ing.id === ingredientId) return false
-			if (ing.databaseId && ing.databaseId === suggestion.id) return true
-			return normalizeText(ing.name) === normalizedSuggestionName
-		})
-	}
-
 	const getAvailableUnits = (ing: IngredientItem): string[] => {
 		if (ing.isFromDatabase && ing.conversions) {
 			const conversionUnits = ing.conversions.map((c) => c.unitName)
@@ -361,29 +352,14 @@ export function IngredientsList({
 										{activeInputId === ing.id && suggestions[ing.id]?.length > 0 && (
 											<ul className='ingredient-suggestions'>
 												{suggestions[ing.id].map((s) => {
-													const isDisabled = isSuggestionAlreadySelected(ing.id, s)
 													return (
 														<li
 															key={s.id}
-															className={`ingredient-suggestion-item${isDisabled ? ' is-disabled' : ''}`}
-															onMouseDown={() => {
-																if (!isDisabled) {
-																	handleSuggestionClick(ing.id, s)
-																}
-															}}
-															title={
-																isDisabled
-																	? t('ingredients.duplicateFixedIngredientTitle')
-																	: undefined
-															}>
+													className='ingredient-suggestion-item'
+													onMouseDown={() => handleSuggestionClick(ing.id, s)}>
 															<span className='suggestion-icon'>🥕</span>
 															<div className='suggestion-info'>
 																<span className='suggestion-name'>{capitalizeFirst(s.name)}</span>
-																{isDisabled && (
-																	<span className='suggestion-detail'>
-																		{t('ingredients.duplicateFixedIngredientHint')}
-																	</span>
-																)}
 																{s.variants && s.variants.length > 1 && (
 																	<span className='suggestion-detail'>
 																		{t('ingredients.statesCount', { count: s.variants.length })}
@@ -619,6 +595,14 @@ export function IngredientsList({
 										</button>
 									</div>
 								</div>
+								<input
+									type='text'
+									className='form-input ingredient-purpose-input'
+									value={ing.purpose ?? ''}
+									onChange={(event) => updateIngredient(ing.id, 'purpose', event.target.value)}
+									placeholder={t('ingredients.purposePlaceholder')}
+									aria-label={t('ingredients.purposeLabel')}
+								/>
 								{errors?.[ing.id] && (
 									<p className='field-error ingredient-quantity-error'>{errors[ing.id]}</p>
 								)}

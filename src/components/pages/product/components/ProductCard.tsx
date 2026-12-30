@@ -2,8 +2,9 @@ import './ProductCard.scss'
 
 import { useTranslation } from 'react-i18next'
 
-import { DeleteIcon, EditIcon, HideIcon } from '@/components/shared/icons'
+import { DeleteIcon, DislikeIcon, EditIcon, HideIcon, LikeIcon } from '@/components/shared/icons'
 import { Product } from '@/services/product'
+import { thumbnail } from '@/utils/thumbnail'
 
 interface ProductCardProps {
 	product: Product
@@ -14,6 +15,8 @@ interface ProductCardProps {
 	onHide?: (product: Product) => void
 	onAddToShopping?: (product: Product) => void
 	onAddToHome?: (product: Product) => void
+	onToggleDislike?: (product: Product) => void
+	isDisliked?: boolean
 }
 
 export function ProductCard({
@@ -25,6 +28,8 @@ export function ProductCard({
 	onHide,
 	onAddToShopping,
 	onAddToHome,
+	onToggleDislike,
+	isDisliked = false,
 }: ProductCardProps) {
 	const { t } = useTranslation()
 
@@ -37,7 +42,7 @@ export function ProductCard({
 	}
 
 	return (
-		<div className='ingredient-card'>
+		<div className={`ingredient-card${isDisliked ? ' ingredient-card--disliked' : ''}`}>
 			<div
 				className='card-clickable'
 				onClick={handleCardClick}
@@ -45,7 +50,7 @@ export function ProductCard({
 				tabIndex={0}
 				onKeyDown={(e) => e.key === 'Enter' && handleCardClick()}>
 				{product.imageUrl ? (
-					<div className='card-cover' style={{ backgroundImage: `url(${product.imageUrl})` }}>
+					<div className='card-cover' style={{ backgroundImage: `url(${thumbnail(product.imageUrl, 640)})` }}>
 						<div className='card-info-overlay'>
 							<span className='ingredient-name is-over-image'>{capitalizedName}</span>
 						</div>
@@ -87,6 +92,17 @@ export function ProductCard({
 						}}
 						title={t('products.addToHome')}>
 						🏠
+					</button>
+				)}
+				{onToggleDislike && (
+					<button
+						className='card-action-btn card-action-btn--muted'
+						onClick={(event) => {
+							event.stopPropagation()
+							onToggleDislike(product)
+						}}
+						title={t(isDisliked ? 'products.removeDisliked' : 'products.markDisliked')}>
+						{isDisliked ? <LikeIcon size={14} aria-hidden='true' /> : <DislikeIcon size={14} aria-hidden='true' />}
 					</button>
 				)}
 				{isGlobal ? (

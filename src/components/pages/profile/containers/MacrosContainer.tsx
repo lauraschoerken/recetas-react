@@ -3,6 +3,7 @@ import './MacrosContainer.scss'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ImageUploadButton } from '@/components/shared/image-upload/ImageUploadButton'
 import { authService } from '@/services/auth'
 import {
 	ActivityLevel,
@@ -12,6 +13,7 @@ import {
 	UserProfile,
 } from '@/services/profile'
 import { useDialog } from '@/utils/dialog/DialogContext'
+import { thumbnail } from '@/utils/thumbnail'
 
 import { AssistantPanel } from '../components/AssistantPanel'
 import { PanelLinks } from '../components/PanelLinks'
@@ -446,7 +448,7 @@ export function MacrosContainer() {
 									<div className='profile-image-section'>
 										<div className='profile-image-preview'>
 											{accountImageUrl ? (
-												<img src={accountImageUrl} alt={t('profile.imageUrl')} />
+												<img src={thumbnail(accountImageUrl, 256)} loading='lazy' decoding='async' alt={t('profile.imageUrl')} />
 											) : (
 												<span className='profile-image-placeholder'>👤</span>
 											)}
@@ -454,12 +456,13 @@ export function MacrosContainer() {
 										<div className='profile-image-input'>
 											<label className='form-label'>{t('profile.imageUrl')}</label>
 											<input
-												type='url'
+												type='text'
 												className='form-input'
 												value={accountImageUrl}
 												onChange={(e) => setAccountImageUrl(e.target.value)}
 												placeholder='https://ejemplo.com/mi-foto.jpg'
 											/>
+											<ImageUploadButton scope='users' onUploaded={setAccountImageUrl} />
 										</div>
 									</div>
 

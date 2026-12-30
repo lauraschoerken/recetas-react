@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { SupermarketPricesPanel } from '@/components/pages/admin/containers/SupermarketPricesPanel'
 import { CloseIcon, DeleteIcon, EditIcon, StarIcon } from '@/components/shared/icons'
+import { ImageUploadButton } from '@/components/shared/image-upload/ImageUploadButton'
 import { Modal } from '@/components/shared/modal'
 import { alertService, IngredientThreshold } from '@/services/alert'
 import { authService } from '@/services/auth'
@@ -18,6 +20,7 @@ import { ingredientProposalService, ProposalType } from '@/services/ingredientPr
 import { storeService, UserStore } from '@/services/store'
 import { useDialog } from '@/utils/dialog/DialogContext'
 import { normalizeText } from '@/utils/normalize'
+import { thumbnail } from '@/utils/thumbnail'
 
 import { IngredientTagsPanel } from '../components/IngredientTagsPanel'
 
@@ -174,16 +177,17 @@ function BasicFields({
 
 			<div className='ifm-row ifm-image-row'>
 				<input
-					type='url'
+					type='text'
 					className='form-input'
 					placeholder={t('ingredients.imageUrlPlaceholder')}
 					value={imageUrl}
 					onChange={(e) => onImageUrlChange(e.target.value)}
 				/>
+				<ImageUploadButton scope='ingredients' onUploaded={onImageUrlChange} />
 				{imageUrl && (
 					<div className='ifm-img-preview'>
 						<img
-							src={imageUrl}
+							src={thumbnail(imageUrl, 320)} loading='lazy' decoding='async'
 							alt='Preview'
 							onError={(e) => (e.currentTarget.style.display = 'none')}
 						/>
@@ -1137,6 +1141,7 @@ export function IngredientFormModal({
 
 	// --- Render ---
 	const unit = isEdit ? ingredient.unit : newUnit
+	const conversionBaseUnit = unit === 'ml' ? 'ml' : 'g'
 	const conversions = isEdit ? localConversions : newConversions.filter((c) => c.unitName.trim())
 	const modalTitle = isEdit
 		? `${t('edit')}: ${ingredient.name.charAt(0).toUpperCase() + ingredient.name.slice(1)}`
@@ -1254,6 +1259,12 @@ export function IngredientFormModal({
 				)}
 
 				{/* Formulario principal (single creacion + edicion) */}
+				{isOpen && isEdit && isUserAdmin && (
+					<details className='ifm-edit-section' key={ingredient.id}>
+						<summary>{t('admin.tabs.supermarketPrices')}</summary>
+						<SupermarketPricesPanel ingredientName={ingredient.name} />
+					</details>
+				)}
 				{(isEdit || addMode === 'single') && (
 					<form
 						onSubmit={!isEdit ? handleCreate : (e) => e.preventDefault()}
@@ -1403,13 +1414,13 @@ export function IngredientFormModal({
 							)}
 						</div>
 
-						{/* Variantes / estados */}
+						{/* Preparaciones nutricionales */}
 						<div className={isEdit ? 'ifm-edit-section' : 'ifm-section'}>
 							<p className='ifm-section-label'>
 								{t('ingredients.statesToggle', {
 									count: isEdit ? localVariants.length : newVariants.length,
 								})}
-								<span className='ifm-section-hint'> — {t('ingredients.statesHint', { unit })}</span>
+								<span className='ifm-section-hint'> — {t('ingredients.statesHint')}</span>
 							</p>
 
 							{isEdit ? (
@@ -1574,8 +1585,7 @@ export function IngredientFormModal({
 									{localConversions.map((conv) => (
 										<div key={conv.id} className='ifm-conv-item'>
 											<span className='ifm-conv-text'>
-												1 {conv.unitName} = {conv.gramsPerUnit}
-												{unit}
+												1 {conv.unitName} = {conv.gramsPerUnit} {conversionBaseUnit}
 											</span>
 											<div className='ifm-conv-actions'>
 												{conv.isUserOverride && !isUserAdmin && (

@@ -84,6 +84,12 @@ input.has-error.form-input {
 	gap: 0.5rem;
 }
 
+.ingredient-purpose-input {
+	width: min(100%, 36rem);
+	height: 2.15rem;
+	font-size: 0.82rem;
+}
+
 .ingredients-table-row {
 	display: grid;
 	grid-template-columns: minmax(9.5rem, 1.7fr) minmax(7.5rem, 1fr) 5.125rem 6.25rem 9.5rem;

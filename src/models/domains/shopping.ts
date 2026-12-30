@@ -36,6 +36,7 @@ export interface ShoppingItem {
 	quantityAtHome: number
 	quantityToBuy: number
 	manualQuantity?: number
+	isDisliked?: boolean
 	preferredUnit?: string | null
 	preferredQuantity?: number | null
 	conversions?: { unitName: string; gramsPerUnit: number }[]

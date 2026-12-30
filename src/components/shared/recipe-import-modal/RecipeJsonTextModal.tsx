@@ -1,4 +1,8 @@
+import './RecipeJsonTextModal.scss'
+
 import { useTranslation } from 'react-i18next'
+
+import { Modal } from '@/components/shared/modal/Modal'
 
 interface RecipeJsonTextModalProps {
 	isOpen: boolean
@@ -25,12 +29,17 @@ export function RecipeJsonTextModal({
 }: RecipeJsonTextModalProps) {
 	const { t } = useTranslation()
 
-	if (!isOpen) return null
-
 	return (
-		<div className='modal-overlay' onClick={onClose}>
-			<div className='modal-card' onClick={(e) => e.stopPropagation()}>
-				<h3>{title ?? t('recipes.importJsonTextTitle')}</h3>
+		<Modal
+			isOpen={isOpen}
+			onClose={onClose}
+			title={title ?? t('recipes.importJsonTextTitle')}
+			closeLabel={t('close')}
+			contentClassName='json-text-modal'>
+			<div className='json-text-modal__content'>
+				<label className='sr-only' htmlFor='recipe-json-paste-box'>
+					{title ?? t('recipes.importJsonTextTitle')}
+				</label>
 				<textarea
 					id='recipe-json-paste-box'
 					className='form-input'
@@ -38,17 +47,13 @@ export function RecipeJsonTextModal({
 					onChange={(e) => onChange(e.target.value)}
 					placeholder={placeholder ?? t('recipes.importJsonTextPlaceholder')}
 					rows={18}
-					style={{ width: '100%', minHeight: '260px', resize: 'vertical' }}
 				/>
-				{error && <div className='field-error'>{error}</div>}
-				<div
-					className='export-modal-actions'
-					style={{
-						display: 'flex',
-						justifyContent: 'flex-end',
-						gap: '0.75rem',
-						marginTop: '1rem',
-					}}>
+				{error && (
+					<div className='field-error' role='alert'>
+						{error}
+					</div>
+				)}
+				<div className='json-text-modal__actions'>
 					<button type='button' className='btn btn-primary' onClick={onSubmit}>
 						{actionLabel ?? t('recipes.importJsonTextAction')}
 					</button>
@@ -57,6 +62,6 @@ export function RecipeJsonTextModal({
 					</button>
 				</div>
 			</div>
-		</div>
+		</Modal>
 	)
 }

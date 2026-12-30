@@ -3,14 +3,18 @@ import './ItemCard.scss'
 import { CSSProperties, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+	HiHeart,
 	HiOutlineArrowDownTray,
 	HiOutlineEye,
 	HiOutlineGlobeAlt,
+	HiOutlineHeart,
 	HiOutlineLockClosed,
+	HiOutlineSquare2Stack,
 } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
 
 import { CalendarAddIcon, DeleteIcon, EditIcon, HideIcon } from '@/components/shared/icons'
+import { thumbnail } from '@/utils/thumbnail'
 
 export interface ItemCardData {
 	id: number
@@ -40,6 +44,9 @@ interface ItemCardProps {
 	onSelect?: () => void
 	onHide?: () => void
 	onUnhide?: () => void
+	onFavorite?: () => void
+	onFork?: () => void
+	isFavorite?: boolean
 	canEdit?: boolean
 	canDelete?: boolean
 	managementLabel?: string
@@ -58,6 +65,9 @@ export function ItemCard({
 	onSelect,
 	onHide,
 	onUnhide,
+	onFavorite,
+	onFork,
+	isFavorite,
 	canEdit,
 	canDelete,
 	managementLabel,
@@ -102,7 +112,7 @@ export function ItemCard({
 			<Link to={linkPath} className='item-card-clickable' tabIndex={0}>
 				<div className={`item-card-media${hasImage ? '' : ' item-card-media--empty'}`}>
 					{hasImage ? (
-						<img src={item.imageUrl!} alt='' onError={() => setImageFailed(true)} />
+						<img src={thumbnail(item.imageUrl!, 640)} loading='lazy' decoding='async' alt='' onError={() => setImageFailed(true)} />
 					) : (
 						<span className='item-card-placeholder' aria-hidden='true'>
 							{item.title.trim().charAt(0).toUpperCase() || 'M'}
@@ -155,6 +165,25 @@ export function ItemCard({
 			{/* Acciones rápidas (hover) */}
 			<div className='item-card-bottom-bar'>
 				<div className='item-card-quick-actions'>
+					{onFavorite && (
+						<button
+							className={`item-card-action-btn${isFavorite ? ' item-card-action-btn--active' : ''}`}
+							onClick={onFavorite}
+							aria-pressed={isFavorite}
+							aria-label={isFavorite ? t('recipes.removeFavorite') : t('recipes.addFavorite')}
+							title={isFavorite ? t('recipes.removeFavorite') : t('recipes.addFavorite')}>
+							{isFavorite ? <HiHeart size={15} aria-hidden='true' /> : <HiOutlineHeart size={15} aria-hidden='true' />}
+						</button>
+					)}
+					{onFork && (
+						<button
+							className='item-card-action-btn'
+							onClick={onFork}
+							aria-label={t('recipes.adaptRecipe')}
+							title={t('recipes.adaptRecipe')}>
+							<HiOutlineSquare2Stack size={15} aria-hidden='true' />
+						</button>
+					)}
 					<button
 						className='item-card-action-btn'
 						onClick={onAddToWeek}
@@ -166,8 +195,8 @@ export function ItemCard({
 						<button
 							className='item-card-action-btn'
 							onClick={onDownloadPdf}
-							aria-label={t('recipes.downloadPdf')}
-							title={t('recipes.downloadPdf')}>
+							aria-label={t('recipes.exportRecipe')}
+							title={t('recipes.exportRecipe')}>
 							<HiOutlineArrowDownTray size={14} aria-hidden='true' />
 						</button>
 					)}

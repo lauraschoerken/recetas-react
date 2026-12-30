@@ -5,6 +5,7 @@ import MDPreview from '@uiw/react-markdown-preview'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+	HiOutlineEllipsisVertical,
 	HiOutlineEye,
 	HiOutlineEyeSlash,
 	HiOutlineGlobeAlt,
@@ -23,6 +24,7 @@ import { Recipe, recipeService } from '@/services/recipe'
 import { shoppingService } from '@/services/shopping'
 import { useDialog } from '@/utils/dialog/DialogContext'
 import { downloadJson } from '@/utils/exporters'
+import { thumbnail } from '@/utils/thumbnail'
 
 interface RecipeDetailProps {
 	recipe: Recipe
@@ -30,6 +32,9 @@ interface RecipeDetailProps {
 	onAddToWeek: () => void
 	onHide?: () => void
 	onUnhide?: () => void
+	onFavorite?: () => void
+	onFork?: () => void
+	onFollowSource?: () => void
 	isOwner?: boolean
 	canEdit?: boolean
 	canDelete?: boolean
@@ -42,6 +47,9 @@ export function RecipeDetail({
 	onAddToWeek,
 	onHide,
 	onUnhide,
+	onFavorite,
+	onFork,
+	onFollowSource,
 	isOwner = false,
 	canEdit = false,
 	canDelete = false,
@@ -383,47 +391,71 @@ export function RecipeDetail({
 					)}
 				</div>
 				<div className='recipe-detail-actions'>
+					{onFavorite && (
+						<button className='btn btn-outline' onClick={onFavorite}>
+							{recipe.isFavorite ? t('recipes.removeFavorite') : t('recipes.addFavorite')}
+						</button>
+					)}
 					<button className='btn btn-primary' onClick={onAddToWeek}>
 						{t('recipes.addToWeek')}
 					</button>
-					<button className='btn btn-outline' onClick={handleAddToShopping}>
-						{t('recipes.addToShopping')}
-					</button>
-					<button className='btn btn-outline' onClick={() => setShowExportFormatModal(true)}>
-						{t('recipes.exportPdfSelected')}
-					</button>
-					{canEdit && (
-						<Link to={`/recipes/${recipe.id}/edit`} className='btn btn-outline'>
-							{t('edit')}
-						</Link>
-					)}
-					{(isOwner || canDelete) && (
-						<>
-							<button className='btn btn-danger recipe-detail-delete' onClick={onDelete}>
-								{t('delete')}
+					<details className='recipe-detail-more'>
+						<summary className='btn btn-outline'>
+							<HiOutlineEllipsisVertical aria-hidden='true' />
+							{t('recipes.moreActions')}
+						</summary>
+						<div className='recipe-detail-more-menu'>
+							{onFork && <button onClick={onFork}>{t('recipes.adaptRecipe')}</button>}
+							<button onClick={handleAddToShopping}>{t('recipes.addToShopping')}</button>
+							<button onClick={() => setShowExportFormatModal(true)}>
+								{t('recipes.exportRecipe')}
 							</button>
-						</>
-					)}
-					{!isOwner && recipe.isPublic && onHide && (
-						<button className='btn btn-outline' onClick={onHide}>
-							<HiOutlineEyeSlash aria-hidden='true' />
-							{t('recipes.hide')}
-						</button>
-					)}
-					{!isOwner && recipe.isPublic && onUnhide && (
-						<button className='btn btn-outline' onClick={onUnhide}>
-							<HiOutlineEye aria-hidden='true' />
-							{t('recipes.unhide')}
-						</button>
-					)}
+							{canEdit && <Link to={`/recipes/${recipe.id}/edit`}>{t('edit')}</Link>}
+							{!isOwner && recipe.isPublic && onHide && (
+								<button onClick={onHide}><HiOutlineEyeSlash aria-hidden='true' />{t('recipes.hide')}</button>
+							)}
+							{!isOwner && recipe.isPublic && onUnhide && (
+								<button onClick={onUnhide}><HiOutlineEye aria-hidden='true' />{t('recipes.unhide')}</button>
+							)}
+							{(isOwner || canDelete) && (
+								<button className='recipe-detail-more-danger' onClick={onDelete}>{t('delete')}</button>
+							)}
+						</div>
+					</details>
 				</div>
 			</div>
+
+			{recipe.sourceUpdateAvailable && (
+				<div className='recipe-source-change-notice' role='status'>
+					<div>
+						<strong>{t('recipes.sourceChangedTitle')}</strong>
+						<p>{t(recipe.sourceChangeReason === 'SOURCE_ARCHIVED' ? 'recipes.sourceArchivedNotice' : 'recipes.sourceUpdatedNotice')}</p>
+					</div>
+					{onFollowSource && <button className='btn btn-outline' onClick={onFollowSource}>{t('recipes.useUpdatedOriginal')}</button>}
+				</div>
+			)}
+
+			{recipe.sourceTitleSnapshot && (
+				<div className='recipe-detail-lineage'>
+					<span>
+						{t('recipes.basedOn', {
+							title: recipe.sourceTitleSnapshot,
+							author: recipe.sourceAuthorSnapshot || t('recipes.unknownAuthor'),
+						})}
+					</span>
+					{recipe.sourceAvailable && recipe.sourceRecipeId ? (
+						<Link to={`/recipes/${recipe.sourceRecipeId}`}>{t('recipes.viewOriginal')}</Link>
+					) : (
+						<small>{t('recipes.originalUnavailable')}</small>
+					)}
+				</div>
+			)}
 
 			<div
 				className={`recipe-detail-intro${recipe.imageUrl ? '' : ' recipe-detail-intro--no-image'}`}>
 				{recipe.imageUrl && (
 					<div className='recipe-detail-image'>
-						<img src={recipe.imageUrl} alt={recipe.title} />
+						<img src={thumbnail(recipe.imageUrl, 1280)} loading='lazy' decoding='async' alt={recipe.title} />
 					</div>
 				)}
 				<div className='recipe-detail-summary'>
@@ -498,12 +530,15 @@ export function RecipeDetail({
 							<div className='recipe-detail-section'>
 								<h2>{t('recipes.ingredientsTab')}</h2>
 								<ul className='recipe-ingredients-list'>
-									{recipe.ingredients.map((ing) => (
-										<li key={ing.id} className='recipe-ingredient-item'>
+									{recipe.ingredients.map((ing, index) => (
+										<li key={ing.recipeIngredientId ?? `${ing.id}-${index}`} className='recipe-ingredient-item'>
 											<span className='ingredient-quantity'>
 												{ing.quantity} {ing.unit}
 											</span>
-											<span className='ingredient-name'>{ing.name}</span>
+											<span className='ingredient-name'>
+												{ing.name}
+												{ing.purpose && <small className='ingredient-purpose'>{ing.purpose}</small>}
+											</span>
 										</li>
 									))}
 								</ul>

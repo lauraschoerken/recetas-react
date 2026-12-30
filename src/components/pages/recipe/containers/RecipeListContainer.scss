@@ -10,7 +10,10 @@
 	text-align: center;
 }
 
-.recipe-page-state--error { align-content: center; gap: 1rem; }
+.recipe-page-state--error {
+	align-content: center;
+	gap: 1rem;
+}
 
 .recipe-library-toolbar {
 	margin-bottom: 1.25rem;
@@ -34,8 +37,12 @@
 	box-shadow: none;
 }
 
-.recipe-library-toolbar .search-bar-container .form-input { min-height: 2.5rem; }
-.recipe-library-toolbar .search-bar-container .btn { min-height: 2.5rem; }
+.recipe-library-toolbar .search-bar-container .form-input {
+	min-height: 2.5rem;
+}
+.recipe-library-toolbar .search-bar-container .btn {
+	min-height: 2.5rem;
+}
 
 .recipe-active-filters {
 	display: flex;
@@ -74,7 +81,9 @@
 }
 
 .recipe-active-filter button:hover,
-.recipe-active-filter button:focus-visible { background: color-mix(in srgb, var(--primary-color) 13%, transparent); }
+.recipe-active-filter button:focus-visible {
+	background: color-mix(in srgb, var(--primary-color) 13%, transparent);
+}
 
 .recipe-results-summary {
 	margin: 0 0 0.9rem;
@@ -86,7 +95,9 @@
 	position: relative;
 }
 
-.recipe-results[aria-busy='true'] { opacity: 0.65; }
+.recipe-results[aria-busy='true'] {
+	opacity: 0.65;
+}
 
 .recipe-results-loading {
 	position: absolute;
@@ -101,7 +112,9 @@
 }
 
 @media (max-width: 40rem) {
-	.recipe-library-toolbar .search-bar-container { grid-template-columns: minmax(0, 1fr) auto; }
+	.recipe-library-toolbar .search-bar-container {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
 }
 
 .import-review-overlay {
@@ -254,9 +267,240 @@
 	display: flex;
 	flex: 0 0 auto;
 	justify-content: flex-end;
+	gap: 0.75rem;
 	padding: 0.875rem 1.5rem;
 	background: var(--card-background);
 	border-top: 1px solid var(--border-color);
+}
+
+.import-preview-content {
+	display: grid;
+	gap: 1rem;
+	padding: 1rem 1.5rem 1.5rem;
+	overflow-y: auto;
+}
+
+.import-preview-count,
+.import-preview-toolbar {
+	color: var(--text-secondary);
+	font-size: 0.875rem;
+}
+
+.import-preview-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.import-preview-recipe {
+	padding: 1rem;
+	background: var(--surface-1);
+	border: 1px solid var(--border-color);
+	border-radius: 0.875rem;
+
+	&.is-nested {
+		margin-top: 0.75rem;
+		background: var(--card-background);
+		border-left: 0.25rem solid var(--primary-color);
+	}
+}
+
+.import-preview-summary {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 1rem;
+
+	> img {
+		width: 7rem;
+		height: 5.25rem;
+		object-fit: cover;
+		border-radius: 0.625rem;
+	}
+
+	h4 {
+		margin: 0;
+		font-size: 1.1rem;
+	}
+
+	p {
+		margin: 0.5rem 0 0;
+		color: var(--text-secondary);
+		font-size: 0.875rem;
+		line-height: 1.45;
+	}
+}
+
+.import-preview-nested-label {
+	display: block;
+	margin-bottom: 0.25rem;
+	color: var(--primary-color);
+	font-size: 0.7rem;
+	font-weight: 700;
+	text-transform: uppercase;
+}
+
+.import-preview-instructions {
+	margin-top: 0.75rem;
+	font-size: 0.85rem;
+
+	summary {
+		cursor: pointer;
+		font-weight: 700;
+	}
+
+	p {
+		margin: 0.5rem 0 0;
+		color: var(--text-secondary);
+		line-height: 1.5;
+		white-space: pre-wrap;
+	}
+}
+
+.import-preview-edit-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.65rem;
+
+	label {
+		display: grid;
+		gap: 0.3rem;
+
+		&.is-wide {
+			grid-column: 1 / -1;
+		}
+
+		> span {
+			color: var(--text-secondary);
+			font-size: 0.72rem;
+			font-weight: 700;
+		}
+	}
+}
+
+.import-preview-edit-grid input,
+.import-preview-edit-grid select,
+.import-preview-edit-grid textarea,
+.import-preview-section .is-editing input,
+.import-preview-component > input {
+	width: 100%;
+	min-width: 0;
+	padding: 0.55rem 0.65rem;
+	background: var(--card-background);
+	color: var(--text-primary);
+	border: 1px solid var(--border-color);
+	border-radius: 0.5rem;
+	font: inherit;
+}
+
+.import-preview-edit-grid textarea {
+	resize: vertical;
+}
+
+.import-preview-section ul.is-editing li {
+	display: grid;
+	grid-template-columns: minmax(8rem, 1fr) 6rem 5rem;
+	align-items: center;
+}
+
+.import-preview-component ul.is-editing li {
+	grid-template-columns: auto minmax(8rem, 1fr);
+	justify-content: start;
+
+	input[type='radio'] {
+		width: 1rem;
+		height: 1rem;
+	}
+}
+
+.import-preview-metadata {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin-top: 0.4rem;
+
+	span {
+		padding: 0.15rem 0.45rem;
+		background: var(--card-background);
+		border-radius: 999px;
+		color: var(--text-secondary);
+		font-size: 0.75rem;
+	}
+}
+
+.import-preview-section {
+	margin-top: 1rem;
+
+	h5 {
+		margin: 0 0 0.5rem;
+		font-size: 0.9rem;
+	}
+
+	ul {
+		display: grid;
+		gap: 0.35rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		justify-content: space-between;
+		gap: 0.75rem;
+		font-size: 0.85rem;
+
+		strong,
+		small {
+			color: var(--text-secondary);
+			font-weight: 600;
+		}
+	}
+}
+
+.import-preview-component {
+	padding: 0.75rem;
+	background: var(--card-background);
+	border-radius: 0.625rem;
+
+	+ .import-preview-component {
+		margin-top: 0.6rem;
+	}
+
+	> ul {
+		margin-top: 0.5rem;
+	}
+}
+
+.import-preview-resolutions {
+	padding: 1rem;
+	background: var(--surface-1);
+	border: 1px solid var(--border-color);
+	border-radius: 0.875rem;
+
+	h4 {
+		margin: 0 0 0.75rem;
+	}
+
+	ul {
+		display: grid;
+		gap: 0.45rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		font-size: 0.85rem;
+
+		strong {
+			color: var(--primary-color);
+			text-align: right;
+		}
+	}
 }
 
 @media (max-width: 40rem) {
@@ -343,7 +587,37 @@
 		padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
 
 		.btn {
-			width: 100%;
+			flex: 1;
 		}
+	}
+
+	.import-preview-content {
+		padding: 0.75rem;
+	}
+
+	.import-preview-summary {
+		grid-template-columns: 1fr;
+
+		> img {
+			width: 100%;
+			height: 9rem;
+		}
+	}
+
+	.import-preview-toolbar {
+		align-items: stretch;
+		flex-direction: column;
+	}
+
+	.import-preview-edit-grid {
+		grid-template-columns: 1fr;
+
+		label.is-wide {
+			grid-column: auto;
+		}
+	}
+
+	.import-preview-section ul.is-editing li {
+		grid-template-columns: minmax(0, 1fr) 5rem 4rem;
 	}
 }

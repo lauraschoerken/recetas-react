@@ -240,6 +240,17 @@
 	color: var(--danger-color);
 }
 
+.shopping-item-disliked {
+	display: inline-block;
+	margin-left: 0.45rem;
+	padding: 0.1rem 0.4rem;
+	border-radius: 999px;
+	background: var(--warning-light);
+	color: var(--warning-color);
+	font-size: 0.68rem;
+	font-weight: 700;
+}
+
 /* ── Mobile ───────────────────────────────────────────────── */
 @media (max-width: 40rem) {
 	.shopping-item {

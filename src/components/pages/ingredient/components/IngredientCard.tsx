@@ -3,10 +3,11 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CalendarAddIcon, DeleteIcon, EditIcon } from '@/components/shared/icons'
+import { CalendarAddIcon, DeleteIcon, DislikeIcon, EditIcon, LikeIcon } from '@/components/shared/icons'
 import { IngredientThreshold } from '@/services/alert'
 import { Ingredient, IngredientVariant } from '@/services/ingredient'
 import { UserStore } from '@/services/store'
+import { thumbnail } from '@/utils/thumbnail'
 
 interface IngredientCardProps {
 	ingredient: Ingredient
@@ -20,6 +21,8 @@ interface IngredientCardProps {
 	onThresholdChange?: () => void
 	onAddToShopping?: (ingredient: Ingredient) => void
 	onAddToWeekPlan?: (ingredient: Ingredient) => void
+	onToggleDislike?: (ingredient: Ingredient) => void
+	isDisliked?: boolean
 	// Modo compra
 	shoppingMode?: boolean
 	shoppingQty?: number
@@ -37,6 +40,8 @@ export function IngredientCard({
 	onEdit,
 	onAddToShopping,
 	onAddToWeekPlan,
+	onToggleDislike,
+	isDisliked = false,
 	shoppingMode = false,
 	shoppingQty = 0,
 	onShoppingAdd,
@@ -69,7 +74,7 @@ export function IngredientCard({
 					{ingredient.imageUrl ? (
 						<img
 							className='shopping-img'
-							src={ingredient.imageUrl}
+							src={thumbnail(ingredient.imageUrl, 320)}
 							alt={capitalizedName}
 							loading='lazy'
 						/>
@@ -137,7 +142,7 @@ export function IngredientCard({
 
 	// ── Render: modo normal ──────────────────────────────────
 	return (
-		<div className='ingredient-card'>
+		<div className={`ingredient-card${isDisliked ? ' ingredient-card--disliked' : ''}`}>
 			<div
 				className='card-clickable'
 				onClick={() => onEdit?.(ingredient)}
@@ -145,7 +150,7 @@ export function IngredientCard({
 				tabIndex={0}
 				onKeyDown={(e) => e.key === 'Enter' && onEdit?.(ingredient)}>
 				{ingredient.imageUrl ? (
-					<div className='card-cover' style={{ backgroundImage: `url(${ingredient.imageUrl})` }}>
+					<div className='card-cover' style={{ backgroundImage: `url(${thumbnail(ingredient.imageUrl, 640)})` }}>
 						<div className='card-info-overlay'>
 							<span className='ingredient-name is-over-image'>{capitalizedName}</span>
 							<p className='card-macros is-over-image'>
@@ -200,6 +205,17 @@ export function IngredientCard({
 						}}
 						title={t('ingredients.addToWeekPlan')}>
 						<CalendarAddIcon size={13} aria-hidden='true' />
+					</button>
+				)}
+				{onToggleDislike && (
+					<button
+						className='card-action-btn card-action-btn--muted'
+						onClick={(event) => {
+							event.stopPropagation()
+							onToggleDislike(ingredient)
+						}}
+						title={t(isDisliked ? 'ingredients.removeDisliked' : 'ingredients.markDisliked')}>
+						{isDisliked ? <LikeIcon size={14} aria-hidden='true' /> : <DislikeIcon size={14} aria-hidden='true' />}
 					</button>
 				)}
 				<button

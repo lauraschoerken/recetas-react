@@ -21,6 +21,7 @@ export interface IngredientVariant {
 
 export interface Ingredient {
 	id: number
+	recipeIngredientId?: number
 	name: string
 	unit: string
 	createdAt?: string
@@ -30,6 +31,8 @@ export interface Ingredient {
 	status?: string // 'GLOBAL' | 'PENDING' | 'PRIVATE' | 'REJECTED'
 	ingredientBaseUnit?: string
 	quantity?: number
+	sortOrder?: number
+	purpose?: string | null
 	preferredUnit?: string | null
 	defaultLocation?: string | null
 	imageUrl?: string | null

@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { authService } from '@/services/auth'
+import { thumbnail } from '@/utils/thumbnail'
 
 interface UserMenuProps {
 	onClose?: () => void
@@ -43,7 +44,7 @@ export function UserMenu({ onClose }: UserMenuProps) {
 				aria-expanded={open}
 				aria-label='User menu'>
 				{avatarUrl ? (
-					<img src={avatarUrl} alt={firstWord} className='user-avatar' />
+					<img src={thumbnail(avatarUrl, 96)} loading='lazy' decoding='async' alt={firstWord} className='user-avatar' />
 				) : (
 					<span className='user-avatar-fallback' aria-hidden='true'>
 						{firstWord.charAt(0)}
