@@ -11,6 +11,7 @@ import { thumbnail } from '@/utils/thumbnail'
 
 import { CreateUserModal } from '../components/CreateUserModal'
 import { UserAccessModal } from '../components/UserAccessModal'
+import { InstanceBackupPanel } from '../components/InstanceBackupPanel'
 import { DataAuditPanel } from '../components/DataAuditPanel'
 import { ExternalImagesPanel } from '../components/ExternalImagesPanel'
 import { ExternalIngredientImportPanel } from './ExternalIngredientImportPanel'
@@ -675,6 +676,8 @@ export function AdminContainer() {
 							)}
 						</section>
 					)}
+
+					{tab === 'backup' && <InstanceBackupPanel />}
 
 					{tab === 'backup' && (
 						<section

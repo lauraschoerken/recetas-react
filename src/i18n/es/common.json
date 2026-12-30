@@ -1766,6 +1766,17 @@
 				"REJECTED": "Rechazado",
 				"ARCHIVED": "Eliminada"
 			}
+		},
+		"instanceBackup": {
+			"title": "Copia diaria del servidor",
+			"description": "Base de datos y fotos de toda la instalación, cada día a las {{hour}}:00 UTC. Se conservan {{keep}} copias.",
+			"unavailable": "No hay un destino de copias configurado en el servidor (BACKUP_PATH).",
+			"enabled": "Copia diaria activada",
+			"lastSuccess": "Última copia correcta: {{date}}. Copias guardadas: {{copies}}.",
+			"never": "ninguna",
+			"failed": "El último intento ({{date}}) falló: {{message}}",
+			"run": "Copiar ahora",
+			"running": "Copiando…"
 		}
 	},
 	"media": {

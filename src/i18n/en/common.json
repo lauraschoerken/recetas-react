@@ -1766,6 +1766,17 @@
 				"REJECTED": "Rejected",
 				"ARCHIVED": "Removed"
 			}
+		},
+		"instanceBackup": {
+			"title": "Daily server backup",
+			"description": "Database and photos of the whole installation, every day at {{hour}}:00 UTC. {{keep}} copies are kept.",
+			"unavailable": "No backup destination is configured on the server (BACKUP_PATH).",
+			"enabled": "Daily backup enabled",
+			"lastSuccess": "Last good copy: {{date}}. Copies stored: {{copies}}.",
+			"never": "none",
+			"failed": "The last attempt ({{date}}) failed: {{message}}",
+			"run": "Back up now",
+			"running": "Backing up…"
 		}
 	},
 	"media": {

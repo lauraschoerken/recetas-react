@@ -1,5 +1,16 @@
 import { api } from '@/services/api'
 
+export interface InstanceBackupStatus {
+	available: boolean
+	enabled: boolean
+	running: boolean
+	hourUtc: number
+	keep: number
+	copies: number
+	lastSuccess?: string
+	lastRun?: { at: string; ok: boolean; message?: string }
+}
+
 export interface AuditRecent {
 	type: 'recipe' | 'ingredient'
 	id: number
@@ -241,6 +252,18 @@ class AdminService {
 
 	async importExternalIngredient(candidate: ExternalFoodCandidate): Promise<PendingIngredient> {
 		return api.post('/admin/ingredients/external/import', candidate)
+	}
+
+	async instanceBackup(): Promise<InstanceBackupStatus> {
+		return api.get('/admin/instance-backup')
+	}
+
+	async setInstanceBackup(enabled: boolean): Promise<InstanceBackupStatus> {
+		return api.put('/admin/instance-backup', { enabled })
+	}
+
+	async runInstanceBackup(): Promise<InstanceBackupStatus> {
+		return api.post('/admin/instance-backup/run', {})
 	}
 
 	async recentItems(): Promise<AuditRecent[]> {
