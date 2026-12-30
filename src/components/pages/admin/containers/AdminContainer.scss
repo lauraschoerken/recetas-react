@@ -706,6 +706,144 @@
 	border-top: 1px solid var(--border-color);
 }
 
+.admin-prices__search {
+	display: grid;
+	gap: 0.4rem;
+	margin: 1rem 0;
+
+	> div {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	input {
+		flex: 1 1 15rem;
+		min-width: 0;
+	}
+}
+
+.admin-prices__offers {
+	display: grid;
+	gap: 0.5rem;
+	list-style: none;
+	padding: 0;
+
+	li {
+		display: flex;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		padding: 0.75rem;
+		border: 1px solid currentColor;
+		border-radius: 0.5rem;
+		overflow-wrap: anywhere;
+	}
+
+	li > div {
+		display: grid;
+		align-content: start;
+		gap: 0.2rem;
+	}
+}
+
+.admin-prices__match--substitute {
+	font-weight: 700;
+}
+
+.admin-external__search {
+	display: grid;
+	grid-template-columns: minmax(11rem, 0.7fr) minmax(14rem, 2fr) auto;
+	gap: 0.75rem;
+	margin-block: 1rem;
+}
+
+.admin-external__search select,
+.admin-external__search textarea,
+.admin-external__search input {
+	min-height: 2.75rem;
+	padding: 0.65rem 0.75rem;
+	color: var(--text-primary);
+	background: var(--background-secondary);
+	border: 1px solid var(--border-color);
+	border-radius: 0.6rem;
+}
+
+.admin-external__search textarea {
+	grid-column: 1 / -1;
+	resize: vertical;
+}
+
+.admin-external__notice {
+	padding: 0.75rem 1rem;
+	color: var(--text-secondary);
+	background: color-mix(in srgb, var(--primary-color) 9%, transparent);
+	border-radius: 0.6rem;
+}
+
+.admin-external__results {
+	display: grid;
+	gap: 0.75rem;
+	margin-top: 1rem;
+}
+
+.admin-external__result {
+	display: grid;
+	grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+	gap: 1rem;
+	align-items: center;
+	padding: 0.9rem;
+	border: 1px solid var(--border-color);
+	border-radius: 0.75rem;
+}
+
+.admin-external__result img,
+.admin-external__placeholder {
+	width: 4.25rem;
+	height: 4.25rem;
+	object-fit: cover;
+	background: var(--background-secondary);
+	border-radius: 0.55rem;
+}
+
+.admin-external__result h3,
+.admin-external__result p {
+	margin: 0 0 0.25rem;
+}
+
+.admin-external__fields {
+	display: grid;
+	gap: 0.4rem;
+}
+
+.admin-external__fields > input,
+.admin-external__macros input {
+	min-width: 0;
+	padding: 0.45rem 0.55rem;
+	color: var(--text-primary);
+	background: var(--background-secondary);
+	border: 1px solid var(--border-color);
+	border-radius: 0.45rem;
+}
+
+.admin-external__name {
+	font-weight: 700;
+}
+
+.admin-external__macros {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(4.5rem, 1fr));
+	gap: 0.65rem;
+	flex-wrap: wrap;
+	margin-top: 0.45rem;
+	font-size: 0.82rem;
+}
+
+.admin-external__macros label {
+	display: grid;
+	gap: 0.2rem;
+}
+
 @media (max-width: 70rem) {
 	.admin-container__card-top {
 		grid-template-columns: 1fr;
@@ -723,6 +861,18 @@
 }
 
 @media (max-width: 48rem) {
+	.admin-external__search,
+	.admin-external__result {
+		grid-template-columns: 1fr;
+	}
+	.admin-external__result img,
+	.admin-external__placeholder {
+		width: 100%;
+		height: 9rem;
+	}
+	.admin-external__macros {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 	.admin-container__hero {
 		align-items: stretch;
 		flex-direction: column;

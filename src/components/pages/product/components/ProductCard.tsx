@@ -2,7 +2,7 @@ import './ProductCard.scss'
 
 import { useTranslation } from 'react-i18next'
 
-import { DeleteIcon, EditIcon, HideIcon } from '@/components/shared/icons'
+import { DeleteIcon, DislikeIcon, EditIcon, HideIcon, LikeIcon } from '@/components/shared/icons'
 import { Product } from '@/services/product'
 
 interface ProductCardProps {
@@ -14,6 +14,8 @@ interface ProductCardProps {
 	onHide?: (product: Product) => void
 	onAddToShopping?: (product: Product) => void
 	onAddToHome?: (product: Product) => void
+	onToggleDislike?: (product: Product) => void
+	isDisliked?: boolean
 }
 
 export function ProductCard({
@@ -25,6 +27,8 @@ export function ProductCard({
 	onHide,
 	onAddToShopping,
 	onAddToHome,
+	onToggleDislike,
+	isDisliked = false,
 }: ProductCardProps) {
 	const { t } = useTranslation()
 
@@ -37,7 +41,7 @@ export function ProductCard({
 	}
 
 	return (
-		<div className='ingredient-card'>
+		<div className={`ingredient-card${isDisliked ? ' ingredient-card--disliked' : ''}`}>
 			<div
 				className='card-clickable'
 				onClick={handleCardClick}
@@ -87,6 +91,17 @@ export function ProductCard({
 						}}
 						title={t('products.addToHome')}>
 						🏠
+					</button>
+				)}
+				{onToggleDislike && (
+					<button
+						className='card-action-btn card-action-btn--muted'
+						onClick={(event) => {
+							event.stopPropagation()
+							onToggleDislike(product)
+						}}
+						title={t(isDisliked ? 'products.removeDisliked' : 'products.markDisliked')}>
+						{isDisliked ? <LikeIcon size={14} aria-hidden='true' /> : <DislikeIcon size={14} aria-hidden='true' />}
 					</button>
 				)}
 				{isGlobal ? (

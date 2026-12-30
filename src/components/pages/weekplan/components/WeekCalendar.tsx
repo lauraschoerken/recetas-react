@@ -48,10 +48,7 @@ export function WeekCalendar({
 
 		const dateStr = formatLocalDate(date)
 		const plansForDay = weekPlans
-			.filter((plan) => {
-				const planDate = new Date(plan.plannedDate)
-				return formatLocalDate(planDate) === dateStr
-			})
+			.filter((plan) => plan.plannedDate.slice(0, 10) === dateStr)
 			.sort((a, b) => (a.mealTime || '99:99').localeCompare(b.mealTime || '99:99'))
 
 		days.push({

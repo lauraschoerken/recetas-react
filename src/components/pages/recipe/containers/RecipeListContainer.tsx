@@ -16,13 +16,14 @@ import { authService } from '@/services/auth'
 import { ingredientService } from '@/services/ingredient'
 import { IngredientTag, ingredientTagService } from '@/services/ingredientExtras'
 import { pdfService } from '@/services/pdf'
-import { Recipe, recipeService } from '@/services/recipe'
+import { Recipe, RecipeImportPreviewItem, recipeService } from '@/services/recipe'
 import { useDialog } from '@/utils/dialog/DialogContext'
 import { downloadJson } from '@/utils/exporters'
 import { normalizeText } from '@/utils/normalize'
 import { getStoredPageSize } from '@/utils/pagination/usePagination'
 
 import { DEFAULT_FILTERS, RecipeFilters, RecipeFilterValues } from '../components/RecipeFilters'
+import { RecipeImportPreview } from '../components/RecipeImportPreview'
 import { RecipeList } from '../components/RecipeList'
 
 // ── Tipos para el modal de selección de variantes al exportar PDF ──
@@ -114,6 +115,8 @@ export function RecipeListContainer() {
 	const [authors, setAuthors] = useState<{ id: number; name: string }[]>([])
 	const [importReview, setImportReview] = useState<{
 		file: File
+		step: 'ingredients' | 'preview'
+		recipes: RecipeImportPreviewItem[]
 		conflicts: Array<{
 			key: string
 			recipeTitle: string
@@ -147,6 +150,7 @@ export function RecipeListContainer() {
 	const [filters, setFilters] = useState<RecipeFilterValues>({
 		hidden: searchParams.get('hidden') === 'only' ? 'only' : 'exclude',
 		visibility: (searchParams.get('visibility') as RecipeFilterValues['visibility']) || 'all',
+		favorite: searchParams.get('favorite') === 'true',
 		minCalories: searchParams.get('minCal') || '',
 		maxCalories: searchParams.get('maxCal') || '',
 		minProtein: searchParams.get('minProt') || '',
@@ -190,6 +194,7 @@ export function RecipeListContainer() {
 	const activeFilterCount = [
 		filters.hidden === 'only',
 		filters.visibility !== 'all',
+		filters.favorite,
 		filters.minCalories,
 		filters.maxCalories,
 		filters.minProtein,
@@ -243,6 +248,7 @@ export function RecipeListContainer() {
 				sortBy: filters.sortBy,
 				sortOrder: filters.sortOrder,
 				authorId: filters.authorId,
+				favorite: filters.favorite,
 			})
 			setRecipes(result.data)
 			setTotal(result.total)
@@ -359,6 +365,7 @@ export function RecipeListContainer() {
 
 				setOrDel('hidden', newFilters.hidden === 'only' ? 'only' : undefined)
 				setOrDel('visibility', newFilters.visibility !== 'all' ? newFilters.visibility : undefined)
+				setOrDel('favorite', newFilters.favorite ? 'true' : undefined)
 				setOrDel('minCal', newFilters.minCalories || undefined)
 				setOrDel('maxCal', newFilters.maxCalories || undefined)
 				setOrDel('minProt', newFilters.minProtein || undefined)
@@ -631,30 +638,13 @@ export function RecipeListContainer() {
 	const handleImportJson = async (file: File, inputEl: HTMLInputElement) => {
 		try {
 			const review = await recipeService.reviewImportJson(file)
-			if (review.needsReview && review.conflicts.length > 0) {
-				setImportReview({
-					file,
-					conflicts: review.conflicts,
-					resolutions: {},
-				})
-				inputEl.value = ''
-				return
-			}
-
-			const result = await recipeService.importFromJson(file)
-			if (result.importedCount > 0) {
-				toast.success(t('recipes.importedJson', { count: result.importedCount }))
-			}
-			if (result.skipped.length > 0) {
-				toast.info(
-					t('recipes.skippedMany', {
-						count: result.skipped.length,
-						titles: result.skipped.map((s) => s.title).join(', '),
-					})
-				)
-			} else if (result.importedCount === 0) {
-				toast.info(t('recipes.importedNone'))
-			}
+			setImportReview({
+				file,
+				step: review.needsReview && review.conflicts.length > 0 ? 'ingredients' : 'preview',
+				recipes: review.recipes,
+				conflicts: review.conflicts,
+				resolutions: {},
+			})
 		} catch (err: unknown) {
 			const message = err instanceof Error ? err.message : ''
 			toast.error(
@@ -684,32 +674,15 @@ export function RecipeListContainer() {
 		const file = new File([text], 'imported-recipes.json', { type: 'application/json' })
 		try {
 			const review = await recipeService.reviewImportJsonText(text)
-			if (review.needsReview && review.conflicts.length > 0) {
-				setImportReview({
-					file,
-					conflicts: review.conflicts,
-					resolutions: {},
-				})
-				setShowImportSourceModal(false)
-				setImportJsonText('')
-				setImportJsonTextError('')
-				return
-			}
-
-			const result = await recipeService.importFromJsonText(text)
-			if (result.importedCount > 0) {
-				toast.success(t('recipes.importedJson', { count: result.importedCount }))
-			}
-			if (result.skipped.length > 0) {
-				toast.info(
-					t('recipes.skippedMany', {
-						count: result.skipped.length,
-						titles: result.skipped.map((s) => s.title).join(', '),
-					})
-				)
-			} else if (result.importedCount === 0) {
-				toast.info(t('recipes.importedNone'))
-			}
+			setImportReview({
+				file,
+				step: review.needsReview && review.conflicts.length > 0 ? 'ingredients' : 'preview',
+				recipes: review.recipes,
+				conflicts: review.conflicts,
+				resolutions: {},
+			})
+			setShowImportSourceModal(false)
+			setShowImportTextModal(false)
 		} catch (err: unknown) {
 			const message = err instanceof Error ? err.message : ''
 			toast.error(
@@ -728,15 +701,51 @@ export function RecipeListContainer() {
 
 	const handleImportReviewConfirm = async () => {
 		if (!importReview) return
-		const hasUnresolved = importReview.conflicts.some(
-			(conflict) => !importReview.resolutions[conflict.key]
-		)
-		if (hasUnresolved) {
-			toast.error(t('recipes.importReviewResolveAll'))
+		if (importReview.step === 'ingredients') {
+			const hasUnresolved = importReview.conflicts.some(
+				(conflict) => !importReview.resolutions[conflict.key]
+			)
+			if (hasUnresolved) {
+				toast.error(t('recipes.importReviewResolveAll'))
+				return
+			}
+			setImportReview((current) => (current ? { ...current, step: 'preview' } : current))
 			return
 		}
 		try {
-			const result = await recipeService.importFromJson(importReview.file, importReview.resolutions)
+			const importText = JSON.stringify(importReview.recipes)
+			const latestReview = await recipeService.reviewImportJsonText(importText)
+			const resolutions = Object.fromEntries(
+				latestReview.conflicts.flatMap((conflict) => {
+					const exact = importReview.resolutions[conflict.key]
+					if (exact) return [[conflict.key, exact]]
+					const previous = importReview.conflicts.find(
+						(item) =>
+							item.ingredientName.trim().toLocaleLowerCase() ===
+							conflict.ingredientName.trim().toLocaleLowerCase()
+					)
+					return previous && importReview.resolutions[previous.key]
+						? [[conflict.key, importReview.resolutions[previous.key]]]
+						: []
+				})
+			)
+			const hasNewConflicts = latestReview.conflicts.some((conflict) => !resolutions[conflict.key])
+			if (hasNewConflicts) {
+				setImportReview((current) =>
+					current
+						? {
+								...current,
+								step: 'ingredients',
+								conflicts: latestReview.conflicts,
+								resolutions,
+							}
+						: current
+				)
+				toast.info(t('recipes.importPreviewNeedsIngredientReview'))
+				return
+			}
+
+			const result = await recipeService.importFromJsonText(importText, resolutions)
 			if (result.importedCount > 0) {
 				toast.success(t('recipes.importedJson', { count: result.importedCount }))
 			}
@@ -1060,7 +1069,7 @@ export function RecipeListContainer() {
 						{t('recipes.selectAll')}
 					</button>
 					<button className='btn btn-outline btn-sm' onClick={() => setShowExportModal(true)}>
-						{t('recipes.exportPdfSelected')}
+						{t('recipes.exportRecipes')}
 					</button>
 					<button className='btn btn-outline btn-sm' onClick={() => setSelectedIds(new Set())}>
 						{t('recipes.deselectAll')}
@@ -1139,7 +1148,7 @@ export function RecipeListContainer() {
 			{showExportModal && (
 				<div className='modal-overlay' onClick={() => setShowExportModal(false)}>
 					<div className='modal-card' onClick={(e) => e.stopPropagation()}>
-						<h3>{t('recipes.exportPdfSelected')}</h3>
+						<h3>{t('recipes.exportRecipes')}</h3>
 						<div className='export-modal-actions'>
 							<button
 								className='btn btn-outline'
@@ -1183,8 +1192,20 @@ export function RecipeListContainer() {
 						onClick={(e) => e.stopPropagation()}>
 						<header className='import-review-header'>
 							<div>
-								<h3 id='import-review-title'>{t('recipes.importReviewTitle')}</h3>
-								<p>{t('recipes.importReviewDescription')}</p>
+								<h3 id='import-review-title'>
+									{t(
+										importReview.step === 'preview'
+											? 'recipes.importPreviewTitle'
+											: 'recipes.importReviewTitle'
+									)}
+								</h3>
+								<p>
+									{t(
+										importReview.step === 'preview'
+											? 'recipes.importPreviewDescription'
+											: 'recipes.importReviewDescription'
+									)}
+								</p>
 							</div>
 							<button
 								type='button'
@@ -1195,98 +1216,131 @@ export function RecipeListContainer() {
 							</button>
 						</header>
 
-						<div className='import-review-list'>
-							{importReview.conflicts.map((conflict) => {
-								const candidates = getConflictCandidates(conflict)
-								const chosen = importReview.resolutions[conflict.key]
-								return (
-									<article key={conflict.key} className='import-review-item'>
-										<div className='import-review-item-heading'>
-											<h4>{conflict.ingredientName}</h4>
-											<button
-												type='button'
-												className={`btn ${chosen?.createNew ? 'btn-primary' : 'btn-outline'} btn-sm`}
-												onClick={() => {
-													setImportReview((prev) => {
-														if (!prev) return prev
-														return {
-															...prev,
-															resolutions: {
-																...prev.resolutions,
-																[conflict.key]: { name: conflict.ingredientName, createNew: true },
-															},
-														}
-													})
-												}}>
-												{t('recipes.importReviewCreateNew')}
-											</button>
-										</div>
+						{importReview.step === 'preview' ? (
+							<RecipeImportPreview
+								recipes={importReview.recipes}
+								conflicts={importReview.conflicts}
+								resolutions={importReview.resolutions}
+								onChange={(recipes) =>
+									setImportReview((current) => (current ? { ...current, recipes } : current))
+								}
+							/>
+						) : (
+							<div className='import-review-list'>
+								{importReview.conflicts.map((conflict) => {
+									const candidates = getConflictCandidates(conflict)
+									const chosen = importReview.resolutions[conflict.key]
+									return (
+										<article key={conflict.key} className='import-review-item'>
+											<div className='import-review-item-heading'>
+												<h4>{conflict.ingredientName}</h4>
+												<button
+													type='button'
+													className={`btn ${chosen?.createNew ? 'btn-primary' : 'btn-outline'} btn-sm`}
+													onClick={() => {
+														setImportReview((prev) => {
+															if (!prev) return prev
+															return {
+																...prev,
+																resolutions: {
+																	...prev.resolutions,
+																	[conflict.key]: {
+																		name: conflict.ingredientName,
+																		createNew: true,
+																	},
+																},
+															}
+														})
+													}}>
+													{t('recipes.importReviewCreateNew')}
+												</button>
+											</div>
 
-										<div className='import-review-search'>
-											<div className='import-review-meta'>
-												<span>
-													{t('recipes.importReviewImported')}: {conflict.importedName}
-												</span>
-												{conflict.importedId ? (
-													<span>ID #{conflict.importedId}</span>
+											<div className='import-review-search'>
+												<div className='import-review-meta'>
+													<span>
+														{t('recipes.importReviewImported')}: {conflict.importedName}
+													</span>
+													{conflict.importedId ? (
+														<span>ID #{conflict.importedId}</span>
+													) : (
+														<span>{t('recipes.importReviewUnmatched')}</span>
+													)}
+												</div>
+												<input
+													type='text'
+													value={importSearchByConflict[conflict.key] ?? ''}
+													placeholder={t('recipes.importReviewSearchPlaceholder')}
+													onChange={(e) =>
+														handleImportIngredientSearch(conflict.key, e.target.value)
+													}
+												/>
+											</div>
+
+											<div className='import-review-candidates'>
+												{candidates.length === 0 ? (
+													<div className='import-review-empty'>
+														{t('recipes.importReviewNoMatches')}
+													</div>
 												) : (
-													<span>{t('recipes.importReviewUnmatched')}</span>
+													candidates.map((candidate) => (
+														<button
+															key={candidate.id}
+															type='button'
+															className={`btn ${chosen?.ingredientId === candidate.id ? 'btn-primary' : 'btn-outline'} btn-sm`}
+															onClick={() => {
+																setImportReview((prev) => {
+																	if (!prev) return prev
+																	return {
+																		...prev,
+																		resolutions: {
+																			...prev.resolutions,
+																			[conflict.key]: {
+																				ingredientId: candidate.id,
+																				name: candidate.name,
+																			},
+																		},
+																	}
+																})
+															}}
+															title={candidate.name}>
+															{candidate.name}
+														</button>
+													))
 												)}
 											</div>
-											<input
-												type='text'
-												value={importSearchByConflict[conflict.key] ?? ''}
-												placeholder={t('recipes.importReviewSearchPlaceholder')}
-												onChange={(e) => handleImportIngredientSearch(conflict.key, e.target.value)}
-											/>
-										</div>
-
-										<div className='import-review-candidates'>
-											{candidates.length === 0 ? (
-												<div className='import-review-empty'>
-													{t('recipes.importReviewNoMatches')}
-												</div>
-											) : (
-												candidates.map((candidate) => (
-													<button
-														key={candidate.id}
-														type='button'
-														className={`btn ${chosen?.ingredientId === candidate.id ? 'btn-primary' : 'btn-outline'} btn-sm`}
-														onClick={() => {
-															setImportReview((prev) => {
-																if (!prev) return prev
-																return {
-																	...prev,
-																	resolutions: {
-																		...prev.resolutions,
-																		[conflict.key]: {
-																			ingredientId: candidate.id,
-																			name: candidate.name,
-																		},
-																	},
-																}
-															})
-														}}
-														title={candidate.name}>
-														{candidate.name}
-													</button>
-												))
-											)}
-										</div>
-									</article>
-								)
-							})}
-						</div>
+										</article>
+									)
+								})}
+							</div>
+						)}
 
 						<footer className='import-review-footer'>
+							{importReview.step === 'preview' && importReview.conflicts.length > 0 && (
+								<button
+									type='button'
+									className='btn btn-outline'
+									onClick={() =>
+										setImportReview((current) =>
+											current ? { ...current, step: 'ingredients' } : current
+										)
+									}>
+									{t('recipes.importPreviewBack')}
+								</button>
+							)}
 							<button
 								type='button'
 								className='btn btn-primary'
-								disabled={importReview.conflicts.some(
-									(conflict) => !importReview.resolutions[conflict.key]
-								)}
+								disabled={
+									importReview.step === 'ingredients' &&
+									importReview.conflicts.some((conflict) => !importReview.resolutions[conflict.key])
+								}
 								onClick={() => void handleImportReviewConfirm()}>
-								{t('recipes.importReviewConfirm')}
+								{t(
+									importReview.step === 'preview'
+										? 'recipes.importPreviewConfirm'
+										: 'recipes.importReviewConfirm'
+								)}
 							</button>
 						</footer>
 					</div>

@@ -116,7 +116,7 @@ export function PdfVariantsModal({
 							{t('cancel')}
 						</button>
 						<button className='btn btn-primary' onClick={onConfirm} disabled={loading}>
-							{t('recipes.downloadPdf')}
+							{t('recipes.exportPdfSelected')}
 						</button>
 					</div>
 				</div>

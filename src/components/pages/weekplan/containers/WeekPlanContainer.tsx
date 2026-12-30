@@ -187,8 +187,8 @@ export function WeekPlanContainer() {
 		try {
 			const endDate = getWeekEnd(currentWeekStart)
 			const data = await shoppingService.getWeekPlan(
-				currentWeekStart.toISOString(),
-				endDate.toISOString()
+				formatDateStr(currentWeekStart),
+				formatDateStr(endDate)
 			)
 			setWeekPlans(data)
 		} catch {
@@ -204,7 +204,7 @@ export function WeekPlanContainer() {
 		try {
 			const range = getWeekPlanExportRange(period, selectedDay, currentWeekStart)
 			const [plans, nutrition, targets] = await Promise.all([
-				shoppingService.getWeekPlan(`${range.startDate}T00:00:00`, `${range.endDate}T23:59:59.999`),
+				shoppingService.getWeekPlan(range.startDate, range.endDate),
 				profileService.getWeeklyNutrition(range.startDate, range.endDate),
 				profileService.getRecommendedMacros(),
 			])

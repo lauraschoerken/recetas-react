@@ -76,6 +76,7 @@ class IngredientService {
 		minFat?: number
 		maxFat?: number
 		tagIds?: number[]
+		disliked?: boolean
 	}): Promise<{ data: Ingredient[]; total: number }> {
 		const q = new URLSearchParams({ page: String(params.page), pageSize: String(params.pageSize) })
 		if (params.search) q.set('search', params.search)
@@ -94,6 +95,7 @@ class IngredientService {
 		if (params.minFat != null) q.set('minFat', String(params.minFat))
 		if (params.maxFat != null) q.set('maxFat', String(params.maxFat))
 		if (params.tagIds && params.tagIds.length > 0) q.set('tags', params.tagIds.join(','))
+		if (params.disliked) q.set('disliked', 'true')
 		return api.get<{ data: Ingredient[]; total: number }>(`/ingredients?${q}`)
 	}
 

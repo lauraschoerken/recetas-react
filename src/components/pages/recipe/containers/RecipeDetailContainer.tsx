@@ -66,6 +66,45 @@ export function RecipeDetailContainer() {
 		setModalOpen(true)
 	}
 
+	const handleFavorite = async () => {
+		if (!recipe) return
+		try {
+			if (recipe.isFavorite) await recipeService.unfavorite(recipe.id)
+			else await recipeService.favorite(recipe.id)
+			setRecipe({ ...recipe, isFavorite: !recipe.isFavorite })
+		} catch {
+			toast.error(t('recipes.favoriteError'))
+		}
+	}
+
+	const handleFork = async () => {
+		if (!recipe) return
+		try {
+			const copy = await recipeService.fork(recipe.id)
+			toast.success(t('recipes.copyCreated'))
+			navigate(`/recipes/${copy.id}/edit`)
+		} catch {
+			toast.error(t('recipes.copyError'))
+		}
+	}
+
+	const handleFollowSource = async () => {
+		if (!recipe?.sourceRecipeId) return
+		const confirmed = await confirm({
+			title: t('recipes.useUpdatedOriginal'),
+			message: t('recipes.useUpdatedOriginalConfirm'),
+			confirmText: t('recipes.useUpdatedOriginal'),
+		})
+		if (!confirmed) return
+		try {
+			const result = await recipeService.followSource(recipe.id)
+			toast.success(t('recipes.nowFollowingOriginal'))
+			navigate(`/recipes/${result.sourceRecipeId}`)
+		} catch {
+			toast.error(t('recipes.originalUnavailable'))
+		}
+	}
+
 	const handleHide = async () => {
 		if (!recipe) return
 		const confirmed = await confirm({
@@ -115,6 +154,13 @@ export function RecipeDetailContainer() {
 						: undefined
 				}
 				isOwner={isOwner}
+				onFavorite={() => void handleFavorite()}
+				onFork={!isOwner ? () => void handleFork() : undefined}
+				onFollowSource={
+					isOwner && recipe.sourceUpdateAvailable && recipe.sourceAvailable
+						? () => void handleFollowSource()
+						: undefined
+				}
 				canEdit={isOwner || isAdmin}
 				canDelete={isAdmin}
 				showAdminOwnership={isAdmin}

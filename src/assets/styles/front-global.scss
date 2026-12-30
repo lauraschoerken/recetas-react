@@ -687,6 +687,7 @@ body:has(.modal-overlay, .confirm-dialog-overlay, .cook-modal-overlay) {
 /* Shopping filter bar */
 .shopping-filter-bar {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 0.75rem;
 	align-items: center;
 	margin-bottom: 1rem;
@@ -726,6 +727,73 @@ body:has(.modal-overlay, .confirm-dialog-overlay, .cook-modal-overlay) {
 			padding: 0.4rem 0.4rem;
 		}
 	}
+}
+
+.shopping-group-option,
+.shopping-price-controls {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.shopping-price-controls {
+	margin-bottom: 1rem;
+}
+
+.shopping-disliked-panel {
+	margin: 1rem 0;
+	padding: 1rem;
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius);
+	background: var(--surface-1);
+
+	h2 { margin: 0 0 0.25rem; font-size: 1rem; }
+	p { margin: 0 0 0.75rem; color: var(--text-secondary); font-size: 0.875rem; }
+}
+
+.shopping-disliked-list { display: grid; gap: 0.5rem; }
+.shopping-disliked-entry {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.55rem 0.7rem;
+	border-radius: calc(var(--radius) * 0.75);
+	background: var(--surface-2);
+
+	small { color: var(--text-secondary); }
+}
+
+.card-disliked-badge {
+	position: absolute;
+	top: 0.5rem;
+	left: 0.5rem;
+	z-index: 2;
+	padding: 0.2rem 0.45rem;
+	border-radius: 999px;
+	background: var(--warning-light);
+	color: var(--warning-color);
+	font-size: 0.7rem;
+	font-weight: 700;
+}
+
+.ingredient-card--disliked {
+	box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--warning-color) 55%, transparent);
+}
+
+.ingredient-card--disliked .card-action-btn--muted {
+	background: var(--warning-light);
+	border-color: color-mix(in srgb, var(--warning-color) 55%, var(--border-color));
+	color: var(--warning-color);
+}
+
+.filter-checkbox {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	font-size: 0.85rem;
+	color: var(--text-secondary);
 }
 
 /* Shopping export modal */

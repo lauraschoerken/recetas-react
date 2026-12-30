@@ -8,9 +8,11 @@ import { adminService, AdminUser, PendingIngredient, Proposal } from '@/services
 import { backupService } from '@/services/backup'
 import { useDialog } from '@/utils/dialog/DialogContext'
 
+import { ExternalIngredientImportPanel } from './ExternalIngredientImportPanel'
 import { IngredientAuditPanel } from './IngredientAuditPanel'
+import { SupermarketPricesPanel } from './SupermarketPricesPanel'
 
-type Tab = 'users' | 'audit' | 'pendingIngredients' | 'proposals' | 'backup'
+type Tab = 'users' | 'externalIngredients' | 'supermarketPrices' | 'media' | 'audit' | 'pendingIngredients' | 'proposals' | 'backup'
 
 export function AdminContainer() {
 	const { t } = useTranslation()
@@ -23,6 +25,7 @@ export function AdminContainer() {
 	const [search, setSearch] = useState('')
 	const [adminNotes, setAdminNotes] = useState<Record<number, string>>({})
 	const [pendingAction, setPendingAction] = useState<string | null>(null)
+	const [mediaSyncResult, setMediaSyncResult] = useState<Awaited<ReturnType<typeof adminService.syncMedia>> | null>(null)
 	const [selectedIngredient, setSelectedIngredient] = useState<PendingIngredient | null>(null)
 	const [exportingGlobal, setExportingGlobal] = useState(false)
 	const [importingGlobal, setImportingGlobal] = useState(false)
@@ -85,6 +88,24 @@ export function AdminContainer() {
 			toast.success(t('admin.userDeleted'))
 		} catch {
 			toast.error(t('admin.deleteUserError'))
+		}
+	}
+
+	const handleMediaSync = async () => {
+		const accepted = await confirm({
+			title: t('admin.media.confirmTitle'),
+			message: t('admin.media.confirmMessage'),
+		})
+		if (!accepted) return
+		setPendingAction('media-sync')
+		try {
+			const result = await adminService.syncMedia()
+			setMediaSyncResult(result)
+			toast.success(t('admin.media.completed', { count: result.localized }))
+		} catch (error) {
+			toast.error(error instanceof Error ? error.message : t('admin.media.error'))
+		} finally {
+			setPendingAction(null)
 		}
 	}
 
@@ -210,7 +231,7 @@ export function AdminContainer() {
 			</header>
 
 			<div className='admin-container__tabs' role='tablist' aria-label={t('admin.sections')}>
-				{(['users', 'audit', 'pendingIngredients', 'proposals', 'backup'] as Tab[]).map((t2) => (
+				{(['users', 'externalIngredients', 'supermarketPrices', 'media', 'audit', 'pendingIngredients', 'proposals', 'backup'] as Tab[]).map((t2) => (
 					<button
 						key={t2}
 						className={`admin-container__tab${tab === t2 ? ' admin-container__tab--active' : ''}`}
@@ -320,6 +341,41 @@ export function AdminContainer() {
 						<div id='admin-panel-audit' role='tabpanel' aria-labelledby='admin-tab-audit'>
 							<IngredientAuditPanel />
 						</div>
+					)}
+
+					{tab === 'externalIngredients' && (
+						<ExternalIngredientImportPanel />
+					)}
+
+					{tab === 'supermarketPrices' && <SupermarketPricesPanel />}
+
+					{tab === 'media' && (
+						<section className='admin-container__section' id='admin-panel-media' role='tabpanel' aria-labelledby='admin-tab-media'>
+							<div className='admin-container__section-header'>
+								<div>
+									<h2>{t('admin.media.title')}</h2>
+									<p className='admin-container__desc'>{t('admin.media.description')}</p>
+								</div>
+								<button className='btn btn--primary' onClick={handleMediaSync} disabled={pendingAction === 'media-sync'}>
+									{pendingAction === 'media-sync' ? t('admin.media.syncing') : t('admin.media.sync')}
+								</button>
+							</div>
+							{mediaSyncResult && (
+								<div className='admin-container__media-result'>
+									<p>{t('admin.media.summary', {
+										checked: mediaSyncResult.checked,
+										localized: mediaSyncResult.localized,
+										skipped: mediaSyncResult.skipped,
+									})}</p>
+									{mediaSyncResult.failed.length > 0 && (
+										<details>
+											<summary>{t('admin.media.failures', { count: mediaSyncResult.failed.length })}</summary>
+											<ul>{mediaSyncResult.failed.map((failure) => <li key={`${failure.type}-${failure.id}`}>{failure.type} #{failure.id}: {failure.error}</li>)}</ul>
+										</details>
+									)}
+								</div>
+							)}
+						</section>
 					)}
 
 					{/* TAB: PENDING INGREDIENTS */}

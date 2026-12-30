@@ -4,8 +4,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
-import { Pagination } from '@/components/shared/pagination/Pagination'
 import { ShoppingCartIcon } from '@/components/shared/icons'
+import { Pagination } from '@/components/shared/pagination/Pagination'
 import { RecipeImportSourceModal } from '@/components/shared/recipe-import-modal/RecipeImportSourceModal'
 import { RecipeJsonTextModal } from '@/components/shared/recipe-import-modal/RecipeJsonTextModal'
 import { TagMultiSelect } from '@/components/shared/tag-multi-select/TagMultiSelect'
@@ -16,8 +16,8 @@ import { IngredientTag, ingredientTagService } from '@/services/ingredientExtras
 import { shoppingService } from '@/services/shopping'
 import { storeService, UserStore } from '@/services/store'
 import { useDialog } from '@/utils/dialog/DialogContext'
-import { getStoredPageSize } from '@/utils/pagination/usePagination'
 import { normalizeText } from '@/utils/normalize'
+import { getStoredPageSize } from '@/utils/pagination/usePagination'
 
 import { IngredientCard } from '../components/IngredientCard'
 import { IngredientFormModal } from './IngredientFormModal'
@@ -89,6 +89,7 @@ export function IngredientListContainer() {
 	// Modo compra
 	const [shoppingMode, setShoppingMode] = useState(false)
 	const [shoppingQuantities, setShoppingQuantities] = useState<Record<number, number>>({})
+	const [dislikedIngredientIds, setDislikedIngredientIds] = useState<Set<number>>(new Set())
 
 	// ── Leer filtros desde URL params ──
 	const search = searchParams.get('q') || ''
@@ -122,6 +123,7 @@ export function IngredientListContainer() {
 				.map(Number)
 				.filter((n) => !isNaN(n) && n > 0)
 		: []
+	const showOnlyDisliked = searchParams.get('disliked') === 'true'
 
 	// Estado local para inputs de texto/búsqueda (debounced)
 	const [localSearch, setLocalSearch] = useState(search)
@@ -153,6 +155,7 @@ export function IngredientListContainer() {
 		filterMinFat != null,
 		filterMaxFat != null,
 		filterTagIds.length > 0,
+		showOnlyDisliked,
 	].filter(Boolean).length
 
 	const loadThresholds = useCallback(async () => {
@@ -204,6 +207,7 @@ export function IngredientListContainer() {
 				minFat: filterMinFat,
 				maxFat: filterMaxFat,
 				tagIds: filterTagIds.length > 0 ? filterTagIds : undefined,
+				disliked: showOnlyDisliked || undefined,
 			})
 			setIngredients(result.data)
 			setTotal(result.total)
@@ -239,6 +243,7 @@ export function IngredientListContainer() {
 		filterMaxCarbs,
 		filterMinFat,
 		filterMaxFat,
+		showOnlyDisliked,
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 		searchParams.get('tags'),
 	])
@@ -258,6 +263,17 @@ export function IngredientListContainer() {
 	useEffect(() => {
 		loadTags()
 	}, [loadTags])
+
+	useEffect(() => {
+		shoppingService
+			.getDislikes()
+			.then((items) =>
+				setDislikedIngredientIds(
+					new Set(items.filter((item) => item.type === 'ingredient').map((item) => item.id))
+				)
+			)
+			.catch(() => {})
+	}, [])
 
 	// Sincronizar localSearch con URL
 	useEffect(() => {
@@ -380,6 +396,7 @@ export function IngredientListContainer() {
 					'minFat',
 					'maxFat',
 					'tags',
+					'disliked',
 				].forEach((k) => p.delete(k))
 				p.set('page', '1')
 				return p
@@ -450,12 +467,44 @@ export function IngredientListContainer() {
 	}
 
 	const handleAddToShopping = async (ingredient: Ingredient) => {
+		if (dislikedIngredientIds.has(ingredient.id)) {
+			const proceed = await confirm({
+				title: t('ingredients.dislikedWarningTitle'),
+				message: t('ingredients.dislikedWarning', { name: ingredient.name }),
+				confirmText: t('ingredients.buyAnyway'),
+				type: 'warning',
+			})
+			if (!proceed) return
+		}
 		const { quantity, unit } = computeShoppingAdd(ingredient)
 		try {
 			await shoppingService.addManualItems([{ ingredientId: ingredient.id, quantity, unit }])
 			toast.success(t('ingredients.addedToShopping'))
 		} catch {
 			toast.error(t('ingredients.addToShoppingError'))
+		}
+	}
+
+	const handleToggleDislike = async (ingredient: Ingredient) => {
+		const isDisliked = dislikedIngredientIds.has(ingredient.id)
+		try {
+			if (isDisliked) {
+				await shoppingService.removeDislike('ingredient', ingredient.id)
+			} else {
+				await shoppingService.markIngredientDisliked(ingredient.id)
+			}
+			setDislikedIngredientIds((current) => {
+				const next = new Set(current)
+				if (isDisliked) next.delete(ingredient.id)
+				else next.add(ingredient.id)
+				return next
+			})
+			if (showOnlyDisliked && isDisliked) {
+				await loadIngredients()
+			}
+			toast.success(t(isDisliked ? 'ingredients.dislikedRemoved' : 'ingredients.dislikedSaved'))
+		} catch {
+			toast.error(t('ingredients.dislikedError'))
 		}
 	}
 
@@ -497,6 +546,15 @@ export function IngredientListContainer() {
 	}
 
 	const handleShoppingAdd = async (ingredient: Ingredient) => {
+		if (dislikedIngredientIds.has(ingredient.id)) {
+			const proceed = await confirm({
+				title: t('ingredients.dislikedWarningTitle'),
+				message: t('ingredients.dislikedWarning', { name: ingredient.name }),
+				confirmText: t('ingredients.buyAnyway'),
+				type: 'warning',
+			})
+			if (!proceed) return
+		}
 		const { quantity, unit } = computeShoppingAdd(ingredient)
 		try {
 			await shoppingService.addManualItems([{ ingredientId: ingredient.id, quantity, unit }])
@@ -835,6 +893,18 @@ export function IngredientListContainer() {
 			{/* ── Panel de filtros avanzados ── */}
 			{filtersOpen && (
 				<div className='filter-panel'>
+					<div className='filter-group filter-group--full'>
+						<label className='filter-checkbox'>
+							<input
+								type='checkbox'
+								checked={showOnlyDisliked}
+								onChange={(event) =>
+									updateParam('disliked', event.target.checked ? 'true' : null)
+								}
+							/>
+							{t('ingredients.onlyDisliked')}
+						</label>
+					</div>
 					<div className='filter-grid'>
 						{/* Ubicación */}
 						<div className='filter-group'>
@@ -1139,6 +1209,8 @@ export function IngredientListContainer() {
 								onThresholdChange={loadThresholds}
 								onAddToShopping={handleAddToShopping}
 								onAddToWeekPlan={handleOpenAddToWeekPlan}
+								onToggleDislike={handleToggleDislike}
+								isDisliked={dislikedIngredientIds.has(ingredient.id)}
 								shoppingMode={shoppingMode}
 								shoppingQty={shoppingQuantities[ingredient.id] ?? 0}
 								onShoppingAdd={handleShoppingAdd}

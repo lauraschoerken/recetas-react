@@ -3,12 +3,15 @@ import './ProductListContainer.scss'
 import { ChangeEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Product, ProductOverride, productService } from '@/services/product'
+import { ImageUploadButton } from '@/components/shared/image-upload/ImageUploadButton'
 import { RecipeImportSourceModal } from '@/components/shared/recipe-import-modal/RecipeImportSourceModal'
 import { RecipeJsonTextModal } from '@/components/shared/recipe-import-modal/RecipeJsonTextModal'
 import { authService } from '@/services/auth'
+import { Product, ProductOverride, productService } from '@/services/product'
+import { shoppingService } from '@/services/shopping'
 import { useDialog } from '@/utils/dialog/DialogContext'
 import { normalizeText } from '@/utils/normalize'
+
 import { ProductCard } from '../components/ProductCard'
 
 const DEFAULT_UNITS = ['unidad', 'g', 'kg', 'ml', 'l', 'porciones']
@@ -31,6 +34,8 @@ export function ProductListContainer() {
 	// Productos ocultos
 	const [hiddenProducts, setHiddenProducts] = useState<Product[]>([])
 	const [showHidden, setShowHidden] = useState(false)
+	const [dislikedProductIds, setDislikedProductIds] = useState<Set<number>>(new Set())
+	const [showOnlyDisliked, setShowOnlyDisliked] = useState(false)
 
 	// Modal crear/editar (productos privados)
 	const [showForm, setShowForm] = useState(false)
@@ -70,6 +75,14 @@ export function ProductListContainer() {
 	useEffect(() => {
 		loadProducts()
 		if (!isAdmin) loadHiddenProducts()
+		shoppingService
+			.getDislikes()
+			.then((items) =>
+				setDislikedProductIds(
+					new Set(items.filter((item) => item.type === 'product').map((item) => item.id))
+				)
+			)
+			.catch(() => {})
 	}, [])
 
 	const loadProducts = async () => {
@@ -209,6 +222,26 @@ export function ProductListContainer() {
 		}
 	}
 
+	const handleToggleDislike = async (product: Product) => {
+		const isDisliked = dislikedProductIds.has(product.id)
+		try {
+			if (isDisliked) {
+				await shoppingService.removeDislike('product', product.id)
+			} else {
+				await productService.markDisliked(product.id)
+			}
+			setDislikedProductIds((current) => {
+				const next = new Set(current)
+				if (isDisliked) next.delete(product.id)
+				else next.add(product.id)
+				return next
+			})
+			toast.success(t(isDisliked ? 'products.dislikedRemoved' : 'products.dislikedSaved'))
+		} catch {
+			toast.error(t('products.dislikedError'))
+		}
+	}
+
 	// Abrir modal para producto global (admin edita / user personaliza o propone)
 	const openOverride = async (p: Product) => {
 		setOverrideProduct(p)
@@ -323,6 +356,15 @@ export function ProductListContainer() {
 
 	const handleAddToShopping = async () => {
 		if (!shoppingProduct) return
+		if (dislikedProductIds.has(shoppingProduct.id)) {
+			const proceed = await confirm({
+				title: t('products.dislikedWarningTitle'),
+				message: t('products.dislikedWarning', { name: shoppingProduct.name }),
+				confirmText: t('products.buyAnyway'),
+				type: 'warning',
+			})
+			if (!proceed) return
+		}
 		setShoppingAdding(true)
 		try {
 			await productService.addToShoppingList(shoppingProduct.id, shoppingQty, shoppingUnit)
@@ -362,7 +404,11 @@ export function ProductListContainer() {
 		}
 	}
 
-	const filtered = products.filter((p) => normalizeText(p.name).includes(normalizeText(search)))
+	const filtered = products.filter(
+		(product) =>
+			normalizeText(product.name).includes(normalizeText(search)) &&
+			(!showOnlyDisliked || dislikedProductIds.has(product.id))
+	)
 
 	if (loading) return <div className='loading'>{t('loading')}</div>
 
@@ -412,13 +458,23 @@ export function ProductListContainer() {
 				style={{ display: 'none' }}
 			/>
 
-			<input
-				type='text'
-				className='form-input product-search-input'
-				placeholder={t('products.searchPlaceholder')}
-				value={search}
-				onChange={(e) => setSearch(e.target.value)}
-			/>
+			<div className='product-filter-bar'>
+				<input
+					type='text'
+					className='form-input product-search-input'
+					placeholder={t('products.searchPlaceholder')}
+					value={search}
+					onChange={(e) => setSearch(e.target.value)}
+				/>
+				<label className='filter-checkbox'>
+					<input
+						type='checkbox'
+						checked={showOnlyDisliked}
+						onChange={(event) => setShowOnlyDisliked(event.target.checked)}
+					/>
+					{t('products.onlyDisliked')}
+				</label>
+			</div>
 
 			{filtered.length === 0 ? (
 				<p className='text-muted'>{t('products.noProducts')}</p>
@@ -435,6 +491,8 @@ export function ProductListContainer() {
 							onHide={handleHide}
 							onAddToShopping={openAddToShopping}
 							onAddToHome={openAddToHome}
+							onToggleDislike={handleToggleDislike}
+							isDisliked={dislikedProductIds.has(p.id)}
 						/>
 					))}
 				</div>
@@ -493,6 +551,7 @@ export function ProductListContainer() {
 								onChange={(e) => setFormImageUrl(e.target.value)}
 								placeholder='https://...'
 							/>
+							<ImageUploadButton scope='products' onUploaded={setFormImageUrl} />
 						</div>
 						{formError && <p className='text-danger'>{formError}</p>}
 						<div className='modal-actions'>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { authService } from '@/services/auth'
+import { ImageUploadButton } from '@/components/shared/image-upload/ImageUploadButton'
 import {
 	ActivityLevel,
 	Goal,
@@ -449,12 +450,13 @@ export function MacrosContainer() {
 										<div className='profile-image-input'>
 											<label className='form-label'>{t('profile.imageUrl')}</label>
 											<input
-												type='url'
+												type='text'
 												className='form-input'
 												value={accountImageUrl}
 												onChange={(e) => setAccountImageUrl(e.target.value)}
 												placeholder='https://ejemplo.com/mi-foto.jpg'
 											/>
+											<ImageUploadButton scope='users' onUploaded={setAccountImageUrl} />
 										</div>
 									</div>
 

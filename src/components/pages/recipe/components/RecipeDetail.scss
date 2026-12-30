@@ -92,6 +92,79 @@
 	flex-wrap: wrap;
 }
 
+.recipe-detail-more {
+	position: relative;
+}
+
+.recipe-detail-more summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	list-style: none;
+	cursor: pointer;
+}
+
+.recipe-detail-more summary::-webkit-details-marker {
+	display: none;
+}
+
+.recipe-detail-more-menu {
+	position: absolute;
+	top: calc(100% + 0.45rem);
+	right: 0;
+	z-index: 20;
+	display: grid;
+	min-width: 13.5rem;
+	padding: 0.4rem;
+	background: var(--surface-1);
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius);
+	box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 28%);
+}
+
+.recipe-detail-more-menu button,
+.recipe-detail-more-menu a {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	width: 100%;
+	padding: 0.65rem 0.75rem;
+	border: 0;
+	border-radius: calc(var(--radius) * 0.7);
+	background: transparent;
+	color: var(--text-primary);
+	font: inherit;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.recipe-detail-more-menu button:hover,
+.recipe-detail-more-menu a:hover {
+	background: var(--surface-2);
+}
+
+.recipe-detail-more-menu .recipe-detail-more-danger {
+	color: var(--danger-fg);
+}
+
+.recipe-source-change-notice {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 1.25rem;
+	padding: 0.9rem 1rem;
+	border: 1px solid color-mix(in srgb, var(--warning-color) 50%, var(--border-color));
+	border-radius: var(--radius);
+	background: var(--warning-light);
+}
+
+.recipe-source-change-notice p {
+	margin: 0.2rem 0 0;
+	color: var(--text-secondary);
+}
+
 .recipe-detail-delete {
 	margin-left: 0.35rem;
 	background: transparent;
@@ -325,6 +398,12 @@
 .ingredient-name {
 	overflow-wrap: anywhere;
 }
+.ingredient-purpose {
+	display: block;
+	margin-top: 0.15rem;
+	color: var(--text-secondary);
+	font-size: 0.78rem;
+}
 
 .recipe-instructions {
 	display: grid;
@@ -527,13 +606,24 @@
 		font-size: 1.65rem;
 	}
 	.recipe-detail-actions {
-		display: grid;
+		display: flex;
 		width: 100%;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		flex-wrap: wrap;
 	}
-	.recipe-detail-actions .btn {
-		width: 100%;
+	.recipe-detail-actions > .btn {
+		flex: 1 1 auto;
 		padding-inline: 0.65rem;
+	}
+	.recipe-detail-more {
+		flex: 1 1 auto;
+	}
+	.recipe-detail-more > summary {
+		justify-content: center;
+		width: 100%;
+	}
+	.recipe-source-change-notice {
+		align-items: stretch;
+		flex-direction: column;
 	}
 	.recipe-detail-delete {
 		margin-left: 0;

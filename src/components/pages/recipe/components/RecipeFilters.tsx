@@ -10,6 +10,7 @@ import { IngredientTag } from '@/services/ingredientExtras'
 export interface RecipeFilterValues {
 	hidden: 'exclude' | 'only'
 	visibility: 'all' | 'public' | 'private'
+	favorite: boolean
 	// Calorías (client-side)
 	minCalories: string
 	maxCalories: string
@@ -50,6 +51,7 @@ interface RecipeFiltersProps {
 export const DEFAULT_FILTERS: RecipeFilterValues = {
 	hidden: 'exclude',
 	visibility: 'all',
+	favorite: false,
 	minCalories: '',
 	maxCalories: '',
 	minProtein: '',
@@ -306,6 +308,14 @@ export function RecipeFilters({
 						</label>
 					))}
 				</div>
+				<label className={`recipe-filters__radio${filters.favorite ? ' active' : ''}`}>
+					<input
+						type='checkbox'
+						checked={filters.favorite}
+						onChange={(event) => updateImmediate({ favorite: event.target.checked })}
+					/>
+					{t('recipes.onlyFavorites')}
+				</label>
 			</div>
 
 			{/* ── Ordenación ── */}

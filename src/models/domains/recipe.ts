@@ -16,11 +16,14 @@ export interface RecipeComponentOption {
 	quantity: number | null
 	unit: string | null
 	recipeServings: number | null
+	pinnedRevisionId?: number | null
 	recipe?: Recipe | null
 	ingredient?: {
 		id: number
 		name: string
 		unit: string
+		sortOrder?: number
+		purpose?: string | null
 		variantId?: number | null
 		variantName?: string
 		cookedVariantId?: number | null
@@ -49,6 +52,7 @@ export interface Recipe {
 	difficulty?: string | null
 	servings: number
 	isPublic: boolean
+	status?: 'ACTIVE' | 'ARCHIVED'
 	userId: number
 	authorName?: string
 	defaultLocation?: string | null
@@ -56,6 +60,15 @@ export interface Recipe {
 	createdAt: string
 	updatedAt: string
 	isHiddenForCurrentUser?: boolean
+	isFavorite?: boolean
+	sourceRecipeId?: number | null
+	sourceRevisionId?: number | null
+	sourceTitleSnapshot?: string | null
+	sourceAuthorSnapshot?: string | null
+	sourceAvailable?: boolean
+	sourceUpdateAvailable?: boolean
+	sourceChangeReason?: 'SOURCE_UPDATED' | 'SOURCE_ARCHIVED' | null
+	sourceChangedAt?: string | null
 	ingredients: Ingredient[]
 	components?: RecipeComponent[]
 	totalCalories?: number | null

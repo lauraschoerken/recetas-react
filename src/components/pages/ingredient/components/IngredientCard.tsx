@@ -3,7 +3,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CalendarAddIcon, DeleteIcon, EditIcon } from '@/components/shared/icons'
+import { CalendarAddIcon, DeleteIcon, DislikeIcon, EditIcon, LikeIcon } from '@/components/shared/icons'
 import { IngredientThreshold } from '@/services/alert'
 import { Ingredient, IngredientVariant } from '@/services/ingredient'
 import { UserStore } from '@/services/store'
@@ -20,6 +20,8 @@ interface IngredientCardProps {
 	onThresholdChange?: () => void
 	onAddToShopping?: (ingredient: Ingredient) => void
 	onAddToWeekPlan?: (ingredient: Ingredient) => void
+	onToggleDislike?: (ingredient: Ingredient) => void
+	isDisliked?: boolean
 	// Modo compra
 	shoppingMode?: boolean
 	shoppingQty?: number
@@ -37,6 +39,8 @@ export function IngredientCard({
 	onEdit,
 	onAddToShopping,
 	onAddToWeekPlan,
+	onToggleDislike,
+	isDisliked = false,
 	shoppingMode = false,
 	shoppingQty = 0,
 	onShoppingAdd,
@@ -137,7 +141,7 @@ export function IngredientCard({
 
 	// ── Render: modo normal ──────────────────────────────────
 	return (
-		<div className='ingredient-card'>
+		<div className={`ingredient-card${isDisliked ? ' ingredient-card--disliked' : ''}`}>
 			<div
 				className='card-clickable'
 				onClick={() => onEdit?.(ingredient)}
@@ -200,6 +204,17 @@ export function IngredientCard({
 						}}
 						title={t('ingredients.addToWeekPlan')}>
 						<CalendarAddIcon size={13} aria-hidden='true' />
+					</button>
+				)}
+				{onToggleDislike && (
+					<button
+						className='card-action-btn card-action-btn--muted'
+						onClick={(event) => {
+							event.stopPropagation()
+							onToggleDislike(ingredient)
+						}}
+						title={t(isDisliked ? 'ingredients.removeDisliked' : 'ingredients.markDisliked')}>
+						{isDisliked ? <LikeIcon size={14} aria-hidden='true' /> : <DislikeIcon size={14} aria-hidden='true' />}
 					</button>
 				)}
 				<button

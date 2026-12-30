@@ -25,9 +25,19 @@ export type {
 	WeekPlanType,
 } from '@/models'
 
+export interface DislikedItem {
+	type: 'ingredient' | 'product'
+	id: number
+	name: string
+	imageUrl?: string | null
+	note?: string | null
+	createdAt: string
+}
+
 export const shoppingService = {
 	async getWeekPlan(startDate: string, endDate: string): Promise<WeekPlan[]> {
-		return api.get<WeekPlan[]>(`/week-plan?startDate=${startDate}&endDate=${endDate}`)
+		const range = new URLSearchParams({ startDate, endDate })
+		return api.get<WeekPlan[]>(`/week-plan?${range}`)
 	},
 
 	async addToWeekPlan(data: CreateWeekPlanData): Promise<AddWeekPlanResult> {
@@ -78,12 +88,28 @@ export const shoppingService = {
 
 	async addManualItems(
 		items: { ingredientId: number; quantity: number; unit: string }[]
-	): Promise<{ added: number }> {
-		return api.post<{ added: number }>('/shopping-list/add', { items })
+	): Promise<{ added: number; dislikedIngredientIds: number[] }> {
+		return api.post<{ added: number; dislikedIngredientIds: number[] }>('/shopping-list/add', { items })
 	},
 
 	async deleteManualItem(ingredientId: number): Promise<void> {
 		return api.delete<void>(`/shopping-list/manual/${ingredientId}`)
+	},
+
+	async getDislikes(): Promise<DislikedItem[]> {
+		return api.get<DislikedItem[]>('/preferences/dislikes')
+	},
+
+	async markIngredientDisliked(ingredientId: number, note?: string): Promise<void> {
+		return api.post(`/preferences/dislikes/ingredient/${ingredientId}`, { note })
+	},
+
+	async markProductDisliked(productId: number, note?: string): Promise<void> {
+		return api.post(`/preferences/dislikes/product/${productId}`, { note })
+	},
+
+	async removeDislike(type: 'ingredient' | 'product', id: number): Promise<void> {
+		return api.delete(`/preferences/dislikes/${type}/${id}`)
 	},
 
 	async downloadShoppingPdf(

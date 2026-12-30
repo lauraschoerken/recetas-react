@@ -24,7 +24,7 @@ export function RecipeExportModal({
 	return (
 		<div className='modal-overlay' onClick={onClose}>
 			<div className='modal-card' onClick={(e) => e.stopPropagation()}>
-				<h3>{title ?? t('recipes.exportPdfSelected')}</h3>
+				<h3>{title ?? t('recipes.exportRecipe')}</h3>
 				<div className='export-modal-actions'>
 					<button
 						className='btn btn-outline'

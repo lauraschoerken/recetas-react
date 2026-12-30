@@ -2,6 +2,7 @@ import './RecipeCard.scss'
 
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 
 import { ItemCard, ItemCardData } from '@/components/shared/item-card'
 import {
@@ -40,6 +41,7 @@ export function RecipeCard({
 }: RecipeCardProps) {
 	const { t } = useTranslation()
 	const { toast } = useDialog()
+	const navigate = useNavigate()
 	const isAdmin = authService.isAdmin()
 	const [showPdfOptions, setShowPdfOptions] = useState(false)
 	const [showExportModal, setShowExportModal] = useState(false)
@@ -48,6 +50,32 @@ export function RecipeCard({
 	const [pdfRecipeCache, setPdfRecipeCache] = useState<Record<number, any>>({})
 	const [loadingPdfOptions, setLoadingPdfOptions] = useState(false)
 	const [pdfMerge, setPdfMerge] = useState(false)
+	const [isFavorite, setIsFavorite] = useState(Boolean(recipe.isFavorite))
+	const [forking, setForking] = useState(false)
+
+	const toggleFavorite = async () => {
+		try {
+			if (isFavorite) await recipeService.unfavorite(recipe.id)
+			else await recipeService.favorite(recipe.id)
+			setIsFavorite(!isFavorite)
+		} catch {
+			toast.error(t('recipes.favoriteError'))
+		}
+	}
+
+	const adaptRecipe = async () => {
+		if (forking) return
+		setForking(true)
+		try {
+			const copy = await recipeService.fork(recipe.id)
+			toast.success(t('recipes.copyCreated'))
+			navigate(`/recipes/${copy.id}/edit`)
+		} catch {
+			toast.error(t('recipes.copyError'))
+		} finally {
+			setForking(false)
+		}
+	}
 
 	const itemData: ItemCardData = {
 		id: recipe.id,
@@ -280,7 +308,9 @@ export function RecipeCard({
 				canEdit={isAdmin}
 				canDelete={isAdmin}
 				managementLabel={
-					isAdmin
+					recipe.sourceUpdateAvailable
+						? t('recipes.sourceChangedBadge')
+						: isAdmin
 						? t('recipes.adminOwnershipLabel', {
 								visibility: t(recipe.isPublic ? 'public' : 'private'),
 								owner: recipe.authorName || `#${recipe.userId}`,
@@ -290,6 +320,9 @@ export function RecipeCard({
 				onSelect={onSelect ? () => onSelect(recipe.id) : undefined}
 				onHide={onHide ? () => onHide(recipe) : undefined}
 				onUnhide={onUnhide ? () => onUnhide(recipe) : undefined}
+				onFavorite={() => void toggleFavorite()}
+				isFavorite={isFavorite}
+				onFork={recipe.userId !== currentUserId ? () => void adaptRecipe() : undefined}
 				variant={variant}
 			/>
 

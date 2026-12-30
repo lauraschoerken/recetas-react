@@ -8,9 +8,11 @@ import { ShoppingItemRow } from './ShoppingItem'
 
 interface ShoppingListProps {
 	items: ShoppingItem[]
+	priceLabels?: Record<number, string>
 	checkedItems: Set<number>
 	onToggle: (id: number) => void
 	onExclude?: (id: number) => void
+	onDislike?: (id: number) => void
 	sectionTitle?: string
 	quantityOverrides?: Record<number, number>
 	onQuantityOverride?: (id: number, qty: number) => void
@@ -20,9 +22,11 @@ interface ShoppingListProps {
 
 export function ShoppingList({
 	items,
+	priceLabels,
 	checkedItems,
 	onToggle,
 	onExclude,
+	onDislike,
 	sectionTitle,
 	quantityOverrides,
 	onQuantityOverride,
@@ -64,9 +68,11 @@ export function ShoppingList({
 							<ShoppingItemRow
 								key={item.ingredientId}
 								item={item}
+								priceLabel={priceLabels?.[item.ingredientId]}
 								checked={false}
 								onToggle={() => onToggle(item.ingredientId)}
 								onExclude={onExclude ? () => onExclude(item.ingredientId) : undefined}
+								onDislike={onDislike ? () => onDislike(item.ingredientId) : undefined}
 								quantityOverride={quantityOverrides?.[item.ingredientId]}
 								onQuantityOverride={
 									onQuantityOverride
@@ -95,6 +101,7 @@ export function ShoppingList({
 							<ShoppingItemRow
 								key={item.ingredientId}
 								item={item}
+								priceLabel={priceLabels?.[item.ingredientId]}
 								checked={true}
 								onToggle={() => onToggle(item.ingredientId)}
 								quantityOverride={quantityOverrides?.[item.ingredientId]}

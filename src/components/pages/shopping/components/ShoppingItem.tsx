@@ -14,9 +14,11 @@ import {
 
 interface ShoppingItemRowProps {
 	item: ShoppingItem
+	priceLabel?: string
 	checked: boolean
 	onToggle: () => void
 	onExclude?: () => void
+	onDislike?: () => void
 	quantityOverride?: number
 	onQuantityOverride?: (qty: number) => void
 	unitOverride?: string
@@ -25,9 +27,11 @@ interface ShoppingItemRowProps {
 
 export function ShoppingItemRow({
 	item,
+	priceLabel,
 	checked,
 	onToggle,
 	onExclude,
+	onDislike,
 	quantityOverride,
 	onQuantityOverride,
 	unitOverride,
@@ -130,7 +134,11 @@ export function ShoppingItemRow({
 					className='shopping-item-checkbox'
 				/>
 				<div className='shopping-item-info'>
-					<span className='shopping-item-name'>{item.name}</span>
+					<span className='shopping-item-name'>
+						{item.name}
+						{item.isDisliked && <small className='shopping-item-disliked'>{t('shopping.dislikedBadge')}</small>}
+					</span>
+					{priceLabel && <small className='text-secondary'>{priceLabel}</small>}
 					<div className='shopping-item-breakdown'>
 						{item.totalQuantity > 0 && (
 							<span className='shopping-item-total' title={t('shopping.totalNeeded')}>
@@ -232,6 +240,14 @@ export function ShoppingItemRow({
 					onClick={onExclude}
 					title={t('shopping.excludeItem')}>
 					<DeleteIcon size={14} aria-hidden='true' />
+				</button>
+			)}
+			{onDislike && !checked && !item.isDisliked && (
+				<button
+					className='shopping-item-exclude shopping-item-dislike-action'
+					onClick={onDislike}
+					title={t('shopping.markDisliked')}>
+					<span aria-hidden='true'>👎</span>
 				</button>
 			)}
 		</li>

@@ -1,5 +1,18 @@
 import { api } from '@/services/api'
 
+export interface SupermarketPriceResult {
+	query: string
+	offers: {
+		retailer: string
+		name: string
+		price: number
+		unitPrice: number | null
+		unit: string | null
+		match: 'exact' | 'substitute' | 'unknown'
+		sourceUrl: string | null
+	}[]
+}
+
 export interface AdminUser {
 	id: number
 	name: string
@@ -117,7 +130,35 @@ export interface IngredientImportPreview {
 	}>
 }
 
+export type ExternalFoodSource = 'USDA' | 'OPEN_FOOD_FACTS'
+
+export interface ExternalFoodCandidate {
+	source: ExternalFoodSource
+	externalId: string
+	name: string
+	imageUrl: string | null
+	unit: 'g' | 'ml'
+	calories: number | null
+	protein: number | null
+	carbs: number | null
+	fat: number | null
+	fiber: number | null
+	brand?: string | null
+	raw: unknown
+}
+
+export interface MediaSyncResult {
+	checked: number
+	localized: number
+	skipped: number
+	failed: Array<{ type: string; id: number; url: string; error: string }>
+}
+
 class AdminService {
+	searchSupermarketPrices(query: string): Promise<SupermarketPriceResult> {
+		return api.post('/admin/supermarket-prices/search', { query })
+	}
+
 	async getUsers(params?: {
 		page?: number
 		pageSize?: number
@@ -140,6 +181,22 @@ class AdminService {
 
 	async getPendingIngredients(): Promise<PendingIngredient[]> {
 		return api.get<PendingIngredient[]>('/admin/ingredients/pending')
+	}
+
+	async searchExternalIngredients(
+		source: ExternalFoodSource,
+		query: string
+	): Promise<ExternalFoodCandidate[]> {
+		const params = new URLSearchParams({ source, q: query })
+		return api.get(`/admin/ingredients/external/search?${params}`)
+	}
+
+	async importExternalIngredient(candidate: ExternalFoodCandidate): Promise<PendingIngredient> {
+		return api.post('/admin/ingredients/external/import', candidate)
+	}
+
+	async syncMedia(): Promise<MediaSyncResult> {
+		return api.post('/admin/media/sync', {})
 	}
 
 	async getPendingProposals(): Promise<Proposal[]> {
