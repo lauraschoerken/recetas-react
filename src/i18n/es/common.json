@@ -1284,6 +1284,7 @@
 		"importKeep": "Mantener existentes",
 		"importOverwrite": "Sobrescribir todo",
 		"importReview": "Revisar antes de importar",
+		"importReviewed": "Revisión terminada, no se ha guardado nada. Se crearía",
 		"importBackup": "Importar backup",
 		"importing": "Importando...",
 		"importComplete": "Importación completada",

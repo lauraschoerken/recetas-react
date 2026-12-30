@@ -1183,6 +1183,7 @@
 		"passwordChangeError": "Error changing password"
 	},
 	"settings": {
+		"importReviewed": "Review finished, nothing was saved. It would create",
 		"displaySection": "Display",
 		"recipeViewTitle": "Recipe card style",
 		"recipeViewPreview": "Preview",

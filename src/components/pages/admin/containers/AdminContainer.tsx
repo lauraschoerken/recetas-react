@@ -217,7 +217,9 @@ export function AdminContainer() {
 		try {
 			const result = await backupService.importAdminBackupFile(file, adminImportMode)
 			setAdminImportResult(result.results)
-			toast.success(t('admin.backup.importSuccess'))
+			toast.success(
+				t(adminImportMode === 'review' ? 'settings.importReviewed' : 'admin.backup.importSuccess')
+			)
 		} catch (err: unknown) {
 			toast.error(err instanceof Error ? err.message : t('admin.backup.importError'))
 		} finally {

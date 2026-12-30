@@ -977,7 +977,8 @@ export function SettingsContainer() {
 			const summary = Object.entries(result.results)
 				.map(([key, val]) => `${key}: +${val.created}`)
 				.join(', ')
-			toast.success(`${t('settings.importComplete')}: ${summary}`)
+			const title = importMode === 'review' ? 'settings.importReviewed' : 'settings.importComplete'
+			toast.success(`${t(title)}: ${summary}`)
 			loadAll()
 		} catch (err: any) {
 			toast.error(err.message || t('settings.errorImporting'))
