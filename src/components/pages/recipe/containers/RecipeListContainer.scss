@@ -621,3 +621,27 @@
 		grid-template-columns: minmax(0, 1fr) 5rem 4rem;
 	}
 }
+
+.recipe-views {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	margin-bottom: 1rem;
+	border-bottom: 1px solid var(--border-color);
+}
+
+.recipe-views__tab {
+	min-height: 2.75rem;
+	padding: 0.5rem 1rem;
+	background: none;
+	border: 0;
+	border-bottom: 3px solid transparent;
+	color: var(--text-secondary);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.recipe-views__tab.active {
+	border-bottom-color: var(--primary-color);
+	color: var(--text-primary);
+}

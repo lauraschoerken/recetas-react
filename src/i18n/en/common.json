@@ -87,6 +87,8 @@
 		"loginError": "Error logging in"
 	},
 	"recipes": {
+		"viewMine": "My recipes",
+		"viewPublic": "Explore public",
 		"duplicateTitle": "Recipe already exists",
 		"duplicateMessage": "The recipe \"{{title}}\" is already in your library. Do you want to edit it?",
 		"duplicateGoEdit": "Go to edit",

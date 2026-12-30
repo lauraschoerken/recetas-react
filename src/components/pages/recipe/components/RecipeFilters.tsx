@@ -9,7 +9,7 @@ import { IngredientTag } from '@/services/ingredientExtras'
 
 export interface RecipeFilterValues {
 	hidden: 'exclude' | 'only'
-	visibility: 'all' | 'public' | 'private'
+	visibility: 'mine' | 'public' | 'all'
 	favorite: boolean
 	// Calorías (client-side)
 	minCalories: string
@@ -45,12 +45,11 @@ interface RecipeFiltersProps {
 	onClear: () => void
 	onClose: () => void
 	activeCount: number
-	hiddenTotal?: number
 }
 
 export const DEFAULT_FILTERS: RecipeFilterValues = {
 	hidden: 'exclude',
-	visibility: 'all',
+	visibility: 'mine',
 	favorite: false,
 	minCalories: '',
 	maxCalories: '',
@@ -81,7 +80,6 @@ export function RecipeFilters({
 	onClear,
 	onClose,
 	activeCount,
-	hiddenTotal = 0,
 }: RecipeFiltersProps) {
 	const { t } = useTranslation()
 	const ingredientInputId = useId()
@@ -283,31 +281,6 @@ export function RecipeFilters({
 				</div>
 			</div>
 			<div className='recipe-filters__group recipe-filters__group--collection'>
-				<label className='recipe-filters__label'>{t('recipes.filterCollection')}</label>
-				<div className='recipe-filters__radio-group'>
-					{(['exclude', 'only'] as const).map((value) => (
-						<label
-							key={value}
-							className={`recipe-filters__radio${filters.hidden === value ? ' active' : ''}`}>
-							<input
-								type='radio'
-								name='hidden'
-								value={value}
-								checked={filters.hidden === value}
-								onChange={() =>
-									updateImmediate({
-										hidden: value,
-										visibility: value === 'only' ? 'all' : filters.visibility,
-										authorId: null,
-									})
-								}
-							/>
-							{value === 'only'
-								? `${t('recipes.filterHidden')} (${hiddenTotal})`
-								: t('recipes.filterVisible')}
-						</label>
-					))}
-				</div>
 				<label className={`recipe-filters__radio${filters.favorite ? ' active' : ''}`}>
 					<input
 						type='checkbox'
@@ -352,33 +325,6 @@ export function RecipeFilters({
 					</div>
 				</div>
 			</div>
-
-			{/* ── Visibilidad ── */}
-			{filters.hidden !== 'only' && (
-				<div className='recipe-filters__group recipe-filters__group--visibility'>
-					<label className='recipe-filters__label'>{t('recipes.filterVisibility')}</label>
-					<div className='recipe-filters__radio-group'>
-						{(['all', 'public', 'private'] as const).map((v) => (
-							<label
-								key={v}
-								className={`recipe-filters__radio${filters.visibility === v ? ' active' : ''}`}>
-								<input
-									type='radio'
-									name='visibility'
-									value={v}
-									checked={filters.visibility === v}
-									onChange={() => updateImmediate({ visibility: v })}
-								/>
-								{t(
-									`recipes.filter${v.charAt(0).toUpperCase() + v.slice(1)}` as Parameters<
-										typeof t
-									>[0]
-								)}
-							</label>
-						))}
-					</div>
-				</div>
-			)}
 
 			{/* ── Dificultad ── */}
 			<div className='recipe-filters__group recipe-filters__group--difficulty'>
@@ -698,7 +644,7 @@ export function RecipeFilters({
 			)}
 
 			{/* ── Autor ── */}
-			{authors.length > 0 && (
+			{filters.visibility !== 'mine' && authors.length > 0 && (
 				<div className='recipe-filters__group recipe-filters__group--author'>
 					<label className='recipe-filters__label'>{t('recipes.filterAuthor')}</label>
 					<select

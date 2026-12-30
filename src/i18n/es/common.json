@@ -87,6 +87,8 @@
 		"loginError": "Error al iniciar sesión"
 	},
 	"recipes": {
+		"viewMine": "Mis recetas",
+		"viewPublic": "Explorar públicas",
 		"title": "Mis Recetas",
 		"listSubtitle": "Más compactas, más fáciles de comparar.",
 		"import": "Importar receta",

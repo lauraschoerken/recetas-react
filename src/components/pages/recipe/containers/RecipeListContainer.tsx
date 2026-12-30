@@ -1,6 +1,6 @@
 import './RecipeListContainer.scss'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo,useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
@@ -21,6 +21,7 @@ import { useDialog } from '@/utils/dialog/DialogContext'
 import { downloadJson } from '@/utils/exporters'
 import { normalizeText } from '@/utils/normalize'
 import { getStoredPageSize } from '@/utils/pagination/usePagination'
+import { applyRecipeView, readRecipeView, RECIPE_VIEWS, RecipeView } from '@/utils/recipeView'
 
 import { DEFAULT_FILTERS, RecipeFilters, RecipeFilterValues } from '../components/RecipeFilters'
 import { RecipeImportPreview } from '../components/RecipeImportPreview'
@@ -147,9 +148,9 @@ export function RecipeListContainer() {
 	const [filtersOpen, setFiltersOpen] = useState(false)
 
 	// Leer filtros desde URL
-	const [filters, setFilters] = useState<RecipeFilterValues>({
-		hidden: searchParams.get('hidden') === 'only' ? 'only' : 'exclude',
-		visibility: (searchParams.get('visibility') as RecipeFilterValues['visibility']) || 'all',
+	const { view, visibility, hidden } = readRecipeView(searchParams)
+	const [storedFilters, setFilters] = useState<RecipeFilterValues>({
+		...DEFAULT_FILTERS,
 		favorite: searchParams.get('favorite') === 'true',
 		minCalories: searchParams.get('minCal') || '',
 		maxCalories: searchParams.get('maxCal') || '',
@@ -191,9 +192,18 @@ export function RecipeListContainer() {
 		authorId: searchParams.get('author') ? Number(searchParams.get('author')) : null,
 	})
 
+	// La vista manda desde la dirección, para que atrás y adelante la respeten.
+	const filters = useMemo<RecipeFilterValues>(
+		() => ({ ...storedFilters, visibility, hidden }),
+		[storedFilters, visibility, hidden]
+	)
+
+	const changeView = (next: RecipeView) => {
+		setFilters((previous) => ({ ...previous, authorId: null }))
+		setSearchParams((previous) => applyRecipeView(previous, next))
+	}
+
 	const activeFilterCount = [
-		filters.hidden === 'only',
-		filters.visibility !== 'all',
 		filters.favorite,
 		filters.minCalories,
 		filters.maxCalories,
@@ -363,8 +373,6 @@ export function RecipeListContainer() {
 				const setOrDel = (key: string, val: string | undefined) =>
 					val ? p.set(key, val) : p.delete(key)
 
-				setOrDel('hidden', newFilters.hidden === 'only' ? 'only' : undefined)
-				setOrDel('visibility', newFilters.visibility !== 'all' ? newFilters.visibility : undefined)
 				setOrDel('favorite', newFilters.favorite ? 'true' : undefined)
 				setOrDel('minCal', newFilters.minCalories || undefined)
 				setOrDel('maxCal', newFilters.maxCalories || undefined)
@@ -412,8 +420,6 @@ export function RecipeListContainer() {
 			(prev) => {
 				const p = new URLSearchParams(prev)
 				for (const key of [
-					'hidden',
-					'visibility',
 					'minCal',
 					'maxCal',
 					'minProt',
@@ -913,13 +919,6 @@ export function RecipeListContainer() {
 	const rangeLabel = (label: string, min: string, max: string, unit: string) =>
 		`${label}: ${min || '0'}–${max || '∞'}${unit ? ` ${unit}` : ''}`
 	const activeFilterChips: { key: string; label: string; clear: () => void }[] = []
-	if (filters.visibility !== 'all') {
-		activeFilterChips.push({
-			key: 'visibility',
-			label: `${t('recipes.filterVisibility')}: ${t(filters.visibility)}`,
-			clear: () => handleFiltersChange({ ...filters, visibility: 'all' }),
-		})
-	}
 	if (filters.difficulty) {
 		activeFilterChips.push({
 			key: 'difficulty',
@@ -1114,6 +1113,21 @@ export function RecipeListContainer() {
 				)}
 			</div>
 
+			<nav className='recipe-views' aria-label={t('recipes.filterCollection')}>
+				{RECIPE_VIEWS.map((item) => (
+					<button
+						key={item}
+						type='button'
+						className={`recipe-views__tab${view === item ? ' active' : ''}`}
+						aria-current={view === item ? 'page' : undefined}
+						onClick={() => changeView(item)}>
+						{item === 'hidden'
+							? `${t('recipes.filterHidden')} (${hiddenTotal})`
+							: t(item === 'mine' ? 'recipes.viewMine' : 'recipes.viewPublic')}
+					</button>
+				))}
+			</nav>
+
 			{filtersOpen && (
 				<RecipeFilters
 					filters={filters}
@@ -1123,7 +1137,6 @@ export function RecipeListContainer() {
 					onClear={handleFiltersClear}
 					onClose={() => setFiltersOpen(false)}
 					activeCount={activeFilterCount}
-					hiddenTotal={hiddenTotal}
 				/>
 			)}
 
