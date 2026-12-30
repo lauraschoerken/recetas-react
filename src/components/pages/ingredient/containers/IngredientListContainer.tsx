@@ -307,21 +307,14 @@ export function IngredientListContainer() {
 		)
 	}
 
-	// Las URLs antiguas podían apuntar al autor de otro usuario. El filtro actual
-	// solo admite el conjunto completo o los ingredientes propios.
+	const [authors, setAuthors] = useState<{ id: number; name: string }[]>([])
 	useEffect(() => {
-		if (filterAuthorId != null && filterAuthorId !== currentUser?.id) {
-			setSearchParams(
-				(prev) => {
-					const p = new URLSearchParams(prev)
-					p.delete('author')
-					p.set('page', '1')
-					return p
-				},
-				{ replace: true }
-			)
-		}
-	}, [filterAuthorId, currentUser?.id, setSearchParams])
+		ingredientService
+			.getAuthors()
+			.then(setAuthors)
+			.catch(() => setAuthors([]))
+	}, [])
+
 
 	const handleSearchChange = (value: string) => {
 		setLocalSearch(value)
@@ -931,6 +924,7 @@ export function IngredientListContainer() {
 								<option value='GLOBAL'>{t('ingredients.filterGlobal')}</option>
 								<option value='PRIVATE'>{t('ingredients.filterPrivate')}</option>
 								<option value='PENDING'>{t('ingredients.filterPending')}</option>
+								<option value='REJECTED'>{t('ingredients.filterRejected')}</option>
 							</select>
 						</div>
 
@@ -944,6 +938,14 @@ export function IngredientListContainer() {
 									onChange={(e) => updateParam('author', e.target.value || null)}>
 									<option value=''>{t('ingredients.authorAll')}</option>
 									<option value={currentUser.id}>{t('ingredients.authorMine')}</option>
+									{authors
+										.filter((author) => author.id !== currentUser.id)
+										.map((author) => (
+											<option key={author.id} value={author.id}>
+												{author.name}
+											</option>
+										))}
+									<option value='0'>{t('ingredients.authorUnknown')}</option>
 								</select>
 							</div>
 						)}

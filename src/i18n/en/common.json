@@ -436,6 +436,8 @@
 		"exportRecipe": "Export recipe (PDF or JSON)"
 	},
 	"ingredients": {
+		"filterRejected": "Rejected",
+		"authorUnknown": "No author (catalogue)",
 		"title": "Ingredients",
 		"new": "+ New Ingredient",
 		"importJson": "Import ingredients",
