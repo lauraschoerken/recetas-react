@@ -20,7 +20,7 @@ export function InstanceBackupPanel() {
 	useEffect(() => {
 		apply(adminService.instanceBackup())
 		// Solo al abrir.
-		// eslint-disable-next-line
+		 
 	}, [])
 
 	useEffect(() => {

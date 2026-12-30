@@ -26,7 +26,7 @@ export function ProposeManyModal({ onClose, onDone }: { onClose: () => void; onD
 				onClose()
 			})
 		// Se carga una vez al abrir.
-		// eslint-disable-next-line
+		 
 	}, [])
 
 	const toggle = (id: number) =>

@@ -1,6 +1,5 @@
 import type { DailyNutrition, Ingredient, IngredientVariant, UnitConversion } from '@/models'
 import { api } from '@/services/api'
-
 import type { BulkResult } from '@/utils/bulkResults'
 
 export type { DailyNutrition, Ingredient, IngredientVariant, UnitConversion } from '@/models'

@@ -13,7 +13,6 @@ import { alertService, IngredientThreshold } from '@/services/alert'
 import { authService } from '@/services/auth'
 import { Ingredient, ingredientService, UpdateIngredientData } from '@/services/ingredient'
 import { IngredientTag, ingredientTagService } from '@/services/ingredientExtras'
-import { ProposeManyModal } from '../components/ProposeManyModal'
 import { shoppingService } from '@/services/shopping'
 import { storeService, UserStore } from '@/services/store'
 import { useDialog } from '@/utils/dialog/DialogContext'
@@ -21,6 +20,7 @@ import { normalizeText } from '@/utils/normalize'
 import { getStoredPageSize } from '@/utils/pagination/usePagination'
 
 import { IngredientCard } from '../components/IngredientCard'
+import { ProposeManyModal } from '../components/ProposeManyModal'
 import { IngredientFormModal } from './IngredientFormModal'
 
 // Opciones de ordenación disponibles

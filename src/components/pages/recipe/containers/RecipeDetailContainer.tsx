@@ -5,8 +5,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { AddToWeekModal } from '@/components/shared/modals/AddToWeekModal'
 import { authService } from '@/services/auth'
 import { Recipe, recipeService } from '@/services/recipe'
-import { recordRecent } from '@/utils/recentRecipes'
 import { useDialog } from '@/utils/dialog/DialogContext'
+import { recordRecent } from '@/utils/recentRecipes'
 
 import { RecipeDetail } from '../components/RecipeDetail'
 

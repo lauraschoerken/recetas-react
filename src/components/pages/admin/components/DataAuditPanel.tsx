@@ -36,7 +36,7 @@ export function DataAuditPanel() {
 			toast.error(t('admin.dataAudit.error'))
 		}
 		// toast y t no cambian lo que se pide.
-		// eslint-disable-next-line
+		 
 	}, [view, issue, page, record])
 
 	useEffect(() => {

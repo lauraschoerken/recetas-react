@@ -1,6 +1,6 @@
+import i18n from '@/i18n/i18n'
 import type { Recipe } from '@/models'
 import { api } from '@/services/api'
-import i18n from '@/i18n/i18n'
 
 const API_MODE = (import.meta.env.VITE_API_MODE as 'mock' | 'api' | 'real' | undefined) ?? 'api'
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') ?? ''
