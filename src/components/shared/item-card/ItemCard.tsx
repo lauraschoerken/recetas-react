@@ -135,7 +135,7 @@ export function ItemCard({
 						) : (
 							<span aria-hidden='true'>?</span>
 						)}
-						<span className='sr-only'>
+						<span className='item-card-visibility__label'>
 							{visibilityState === 'unknown' ? t('recipes.visibilityUnknown') : t(visibilityState)}
 						</span>
 					</span>
