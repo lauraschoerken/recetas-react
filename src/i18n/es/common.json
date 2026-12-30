@@ -87,6 +87,8 @@
 		"loginError": "Error al iniciar sesión"
 	},
 	"recipes": {
+		"recentTitle": "Últimas visitadas",
+		"recentClear": "Borrar historial",
 		"importSearching": "Buscando…",
 		"importSearchError": "La búsqueda ha fallado.",
 		"importSearchRetry": "Reintentar",

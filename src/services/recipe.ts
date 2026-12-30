@@ -66,6 +66,14 @@ export const recipeService = {
 		return result.data
 	},
 
+	/** En el orden pedido; las que ya no se pueden ver o están ocultas no vuelven. */
+	async getByIds(ids: number[]): Promise<Recipe[]> {
+		const result = await api.get<{ data: Recipe[] }>(
+			`/recipes?ids=${ids.join(',')}&pageSize=${ids.length}`
+		)
+		return ids.flatMap((id) => result.data.find((recipe) => recipe.id === id) ?? [])
+	},
+
 	async getAllPaginated(params: {
 		page: number
 		pageSize: number
@@ -146,7 +154,9 @@ export const recipeService = {
 		if (params.page) q.set('page', String(params.page))
 		if (params.pageSize) q.set('pageSize', String(params.pageSize))
 		if (params.search) q.set('search', params.search)
-		return api.get<{ data: Recipe[]; total: number; hiddenTotal: number }>(`/recipes/favorites?${q}`)
+		return api.get<{ data: Recipe[]; total: number; hiddenTotal: number }>(
+			`/recipes/favorites?${q}`
+		)
 	},
 
 	async fork(id: number): Promise<Recipe> {

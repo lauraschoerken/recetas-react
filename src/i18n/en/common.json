@@ -87,6 +87,8 @@
 		"loginError": "Error logging in"
 	},
 	"recipes": {
+		"recentTitle": "Recently viewed",
+		"recentClear": "Clear history",
 		"importSearching": "Searching…",
 		"importSearchError": "The search failed.",
 		"importSearchRetry": "Retry",

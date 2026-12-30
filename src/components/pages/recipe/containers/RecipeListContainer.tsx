@@ -24,6 +24,7 @@ import { getStoredPageSize } from '@/utils/pagination/usePagination'
 import { applyRecipeView, readRecipeView, RECIPE_VIEWS, RecipeView } from '@/utils/recipeView'
 
 import { ImportCandidate, ImportCandidatePicker } from '../components/ImportCandidatePicker'
+import { RecentRecipes } from '../components/RecentRecipes'
 import { DEFAULT_FILTERS, RecipeFilters, RecipeFilterValues } from '../components/RecipeFilters'
 import { RecipeImportPreview } from '../components/RecipeImportPreview'
 import { RecipeList } from '../components/RecipeList'
@@ -1074,6 +1075,10 @@ export function RecipeListContainer() {
 					</button>
 				))}
 			</nav>
+
+			{currentUser && view !== 'hidden' && currentPage === 1 && !search && activeFilterCount === 0 && (
+				<RecentRecipes userId={currentUser.id} />
+			)}
 
 			{filtersOpen && (
 				<RecipeFilters

@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { AddToWeekModal } from '@/components/shared/modals/AddToWeekModal'
 import { authService } from '@/services/auth'
 import { Recipe, recipeService } from '@/services/recipe'
+import { recordRecent } from '@/utils/recentRecipes'
 import { useDialog } from '@/utils/dialog/DialogContext'
 
 import { RecipeDetail } from '../components/RecipeDetail'
@@ -29,6 +30,9 @@ export function RecipeDetailContainer() {
 		try {
 			const data = await recipeService.getById(parseInt(id))
 			setRecipe(data)
+			// Solo cuenta lo que se ha llegado a abrir.
+			const userId = authService.getUser()?.id
+			if (userId) recordRecent(userId, data.id)
 		} catch {
 			setError(t('recipes.notFound'))
 		} finally {
