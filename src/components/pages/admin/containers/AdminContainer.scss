@@ -465,14 +465,14 @@
 	font-weight: 700;
 }
 
-.backup-actions {
+.admin-container .backup-actions {
 	display: grid;
 	grid-template-columns: minmax(14rem, 0.7fr) minmax(18rem, 1fr);
 	gap: 1rem;
 }
 
-.backup-actions > .btn,
-.backup-import,
+.admin-container .backup-actions > .btn,
+.admin-container .backup-import,
 .admin-container__import-result {
 	padding: 1rem;
 	background: var(--surface-0);
@@ -480,16 +480,16 @@
 	border-radius: var(--radius);
 }
 
-.backup-actions > .btn {
+.admin-container .backup-actions > .btn {
 	min-height: 5.5rem;
 	align-self: stretch;
 }
-.backup-import {
+.admin-container .backup-import {
 	display: flex;
 	align-items: flex-end;
 	gap: 0.75rem;
 }
-.backup-import .form-group {
+.admin-container .backup-import .form-group {
 	flex: 1;
 	margin: 0;
 }
@@ -908,7 +908,7 @@
 	.admin-container__note-input {
 		grid-column: 1 / -1;
 	}
-	.backup-actions {
+	.admin-container .backup-actions {
 		grid-template-columns: 1fr;
 	}
 	.admin-container__import-result {
@@ -954,11 +954,11 @@
 	.admin-container__card-actions .btn {
 		width: 100%;
 	}
-	.backup-import {
+	.admin-container .backup-import {
 		align-items: stretch;
 		flex-direction: column;
 	}
-	.backup-import .btn {
+	.admin-container .backup-import .btn {
 		width: 100%;
 	}
 	.admin-audit-review__overview {
